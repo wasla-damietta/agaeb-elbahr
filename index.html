@@ -262,6 +262,7 @@ img,svg{display:block}
 .avatar svg{width:26px;height:26px}
 .cta{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 28px);margin:14px auto 0;background:#25d366;color:#fff;font-weight:700;font-size:14px;padding:13px;border-radius:14px;text-align:center;text-decoration:none;box-shadow:0 6px 18px rgba(37,211,102,.28)}
 .cta svg{width:21px;height:21px;flex:0 0 21px}
+.cta.dl{background:linear-gradient(150deg,#0b4f6c,#0f9b9b);box-shadow:0 6px 18px rgba(11,79,108,.3);margin-bottom:0}
 .head-act{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;flex:0 0 34px}
 .head-act svg{width:18px;height:18px}
 .cta-sub{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px;padding:0 24px;line-height:1.7}
@@ -609,6 +610,7 @@ const GEAR = [
 'use strict';
 
 const OWNER_WA = '201020037318'; // رقم واتساب استقبال الصور والمحلات
+const APK_URL = 'https://github.com/wasla-damietta/agaeb-elbahr/releases/latest/download/agaeb-elbahr.apk';
 const VERSION = '1.0';
 const LS = { city: 'agaeb.city', fav: 'agaeb.fav' };
 
@@ -661,6 +663,7 @@ const I = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
   heartOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm0 1.9a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-3 .8.8-2.9-.2-.4A8 8 0 0 1 12 3.9zm-3.2 4c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2 .8 2.4.7 2.9.6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3-1.5-.7c-.2 0-.4-.1-.5.1l-.6.8c-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.3z"/></svg>',
   wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M3 12h13a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
   wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/><path d="M2 15c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/></svg>',
@@ -1149,6 +1152,8 @@ function viewAccount() {
     '<button class="row" data-nav="fish"><div class="row-main"><div class="row-title">أسماكي المفضلة</div><div class="row-sub">' + (fs.length ? fs.map(f => f.ar).join('، ') : 'لسه مضفتش حاجة') + '</div></div><span class="row-chev">' + I.chev + '</span></button>' +
     '<div class="row"><div class="row-main"><div class="row-title">إصدار التطبيق</div><div class="row-sub">آخر تحديث للمحتوى</div></div><div class="row-val">' + VERSION + '</div></div>' +
     '</div></div>' +
+    '<a class="cta dl" href="' + APK_URL + '" rel="noopener">' + I.down + ' حمّل التطبيق على أندرويد</a>' +
+    '<div class="cta-sub">ملف صغير، وبيفتح نفس التطبيق على الموبايل من غير متصفح.</div>' +
     '<a class="cta" href="' + wa + '" target="_blank" rel="noopener">' + I.wa + ' ابعت صورة صيدك على واتساب</a>' +
     '<div class="cta-sub">الصور والمحلات بتوصل للمسؤول على واتساب، وبتنزل في التحديث الجاي.</div>' +
     '<div class="wrap" style="margin-top:18px"><div class="list-card">' +
