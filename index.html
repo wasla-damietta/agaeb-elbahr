@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عجائب البحر — مواعيد الصيد والطقس وأنواع السمك</title>
+<meta name="description" content="تطبيق الصياد المصري: مواعيد الصيد، الطقس والموج، مواقيت الصلاة، فهرس أنواع السمك، وصفات، وأدوات الصيد.">
+<meta name="theme-color" content="#062b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عجائب البحر">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* عجائب البحر — نسخة 1 */
+:root{
+  --deep:#062b3a;
+  --sea:#0b4f6c;
+  --teal:#0f9b9b;
+  --teal-dark:#0a7d7d;
+  --sky:#e8f4f7;
+  --sand:#f6efe2;
+  --sun:#f5a524;
+  --coral:#ef5b4c;
+  --ink:#0d2430;
+  --muted:#5d7480;
+  --line:#dbe6ea;
+  --bg:#f2f6f8;
+  --card:#ffffff;
+  --shadow:0 2px 10px rgba(6,43,58,.08);
+  --shadow-lg:0 10px 30px rgba(6,43,58,.16);
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg);color:var(--ink);
+  direction:rtl;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:76px;
+}
+body.locked{overflow:hidden}
+.app{max-width:520px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;overflow-x:hidden}
+@media(min-width:560px){
+  body{background:#dfeaee}
+  .app{box-shadow:0 0 40px rgba(6,43,58,.12)}
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.35}
+p{margin:0}
+img,svg{display:block}
+.hidden{display:none !important}
+
+/* ---------- header ---------- */
+.hero{
+  background:linear-gradient(160deg,#062b3a 0%,#0b4f6c 45%,#0f7d8a 100%);
+  color:#fff;padding:14px 16px 22px;border-radius:0 0 26px 26px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -30px -60px -30px;height:120px;
+  background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.12),transparent 70%);
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-mark{width:30px;height:30px;flex:0 0 30px;opacity:.95}
+.brand-text{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.city-btn{
+  display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);color:#fff;padding:7px 12px;border-radius:999px;
+  font-size:13px;font-weight:600;max-width:58%;backdrop-filter:blur(4px);
+}
+.city-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-btn svg{flex:0 0 14px}
+
+.now{display:flex;align-items:flex-end;gap:14px;margin-top:16px;position:relative;z-index:1}
+.now-temp{font-size:52px;font-weight:700;line-height:1;letter-spacing:-1px}
+.now-temp sup{font-size:20px;font-weight:600;vertical-align:super;margin-inline-start:2px}
+.now-side{padding-bottom:4px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.88)}
+.now-cond{font-size:14px;font-weight:600;color:#fff;margin-bottom:2px}
+.now-icon{width:46px;height:46px;flex:0 0 46px;margin-inline-start:auto;opacity:.95}
+
+.prayers{
+  display:flex;gap:0;margin-top:16px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 4px;position:relative;z-index:1;
+  overflow-x:auto;scrollbar-width:none;
+}
+.prayers::-webkit-scrollbar{display:none}
+.prayer{flex:1 0 auto;min-width:52px;text-align:center;padding:0 4px}
+.prayer-name{font-size:10.5px;color:rgba(255,255,255,.72);margin-bottom:2px}
+.prayer-time{font-size:13px;font-weight:700;color:#fff}
+.prayer.next{background:rgba(245,165,36,.22);border-radius:10px;padding:2px 4px;margin:-2px 0}
+.prayer.next .prayer-time{color:#ffd27a}
+
+/* ---------- countdown ---------- */
+.best{
+  margin:-14px 14px 0;background:var(--card);border-radius:18px;box-shadow:var(--shadow-lg);
+  padding:14px 16px;position:relative;z-index:2;border:1px solid var(--line);
+}
+.best-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.best-label{font-size:12.5px;color:var(--muted);font-weight:600}
+.best-badge{font-size:11px;font-weight:700;color:#0a6b52;background:#e2f6ee;padding:3px 9px;border-radius:999px}
+.best-badge.warn{color:#8a5a00;background:#fdf0d5}
+.best-main{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.best-count{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1;direction:ltr;text-align:right}
+.best-count small{font-size:13px;font-weight:600;color:var(--muted);margin-inline-start:3px}
+.best-window{font-size:13px;color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:11.5px;background:var(--sky);color:#0b4f6c;padding:4px 10px;border-radius:999px;font-weight:600}
+.chip.good{background:#e2f6ee;color:#0a6b52}
+.chip.mid{background:#fdf0d5;color:#8a5a00}
+
+/* ---------- sections ---------- */
+.wrap{padding:0 14px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.section-head h2{font-size:16px}
+.link-btn{font-size:12.5px;color:var(--teal-dark);font-weight:700}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;
+  display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);text-align:right;
+  transition:transform .12s ease;
+}
+.tile:active{transform:scale(.98)}
+.tile-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--sky);color:var(--sea)}
+.tile-ico svg{width:22px;height:22px}
+.tile-title{font-size:14px;font-weight:700}
+.tile-sub{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+.list-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);width:100%;text-align:right;background:none}
+.row:last-child{border-bottom:0}
+.row:active{background:var(--sky)}
+.row-main{flex:1;min-width:0}
+.row-title{font-size:13.5px;font-weight:700}
+.row-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.row-val{font-size:13px;font-weight:700;color:var(--sea);white-space:nowrap}
+.row-chev{color:#b6c8d0;flex:0 0 16px}
+
+.win-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.win-row:last-child{border-bottom:0}
+.win-time{font-size:13px;font-weight:700;min-width:104px;letter-spacing:.2px}
+.win-bar{flex:1;height:6px;background:#eef3f5;border-radius:99px;overflow:hidden}
+.win-fill{height:100%;border-radius:99px;background:linear-gradient(270deg,var(--teal),#4bc7a6);margin-left:auto}
+.win-score{font-size:11.5px;font-weight:700;color:var(--muted);min-width:34px;text-align:left;direction:ltr}
+
+/* ---------- tabs ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  display:flex;z-index:40;padding:6px 0 calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);
+}
+.tabbar-inner{max-width:520px;margin:0 auto;width:100%;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:#8aa0aa;font-size:10.5px;font-weight:700}
+.tab svg{width:23px;height:23px}
+.tab.active{color:var(--teal-dark)}
+.tab.active svg{stroke-width:2.2}
+
+/* ---------- page header ---------- */
+.page-head{
+  background:linear-gradient(160deg,#062b3a,#0b4f6c 60%,#0f7d8a);color:#fff;
+  padding:14px 16px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;
+}
+.page-head h1{font-size:16px;flex:1}
+.back{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;flex:0 0 34px}
+.back svg{width:18px;height:18px;transform:scaleX(-1)}
+
+/* ---------- fish index ---------- */
+.search-wrap{padding:12px 14px 4px;background:var(--bg);position:sticky;top:0;z-index:15}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;box-shadow:var(--shadow)}
+.search input{flex:1;border:0;outline:0;font-family:inherit;font-size:13px;background:none;color:var(--ink)}
+.search svg{width:17px;height:17px;color:var(--muted);flex:0 0 17px}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.pill{font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.active{background:var(--sea);border-color:var(--sea);color:#fff}
+.fish-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px 20px}
+.fish-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);text-align:right;display:flex;flex-direction:column}
+.fish-thumb{background:linear-gradient(180deg,#eaf6fa,#d8ecf3);height:96px;display:grid;place-items:center;position:relative}
+.fish-thumb svg{width:88%;height:auto}
+.fish-body{padding:9px 11px 11px}
+.fish-name{font-size:13px;font-weight:700}
+.fish-meta{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-top:6px;background:var(--sky);color:#0b4f6c}
+.tag.sea{background:#e4f1f7;color:#0b5d7a}
+.tag.red{background:#fde9e6;color:#a33a2b}
+.tag.nile{background:#e9f4e6;color:#356b25}
+
+/* ---------- detail ---------- */
+.detail-hero{background:linear-gradient(180deg,#d8ecf3,#eaf6fa);padding:8px 0 0;display:grid;place-items:center}
+.detail-hero svg{width:80%;max-width:320px;height:auto}
+.detail-body{padding:16px 16px 28px}
+.detail-title{font-size:21px;font-weight:700}
+.detail-sci{font-size:12px;color:var(--muted);margin-top:3px;direction:ltr;text-align:right;font-style:italic}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.fact-k{font-size:10.5px;color:var(--muted);font-weight:600}
+.fact-v{font-size:13px;font-weight:700;margin-top:3px;line-height:1.5}
+.block{margin-top:18px}
+.block h3{font-size:14px;margin-bottom:6px}
+.block p{font-size:13px;line-height:1.85;color:#2c4652}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px}
+.month{font-size:10.5px;text-align:center;padding:6px 0;border-radius:6px;background:#eef3f5;color:#93a7b0;font-weight:700;direction:ltr}
+.month.on{background:var(--teal);color:#fff}
+
+/* ---------- recipes ---------- */
+.recipe-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:10px;display:flex;gap:0;text-align:right;width:100%}
+.recipe-art{width:92px;flex:0 0 92px;background:linear-gradient(160deg,#f7d9a0,#f0b96b);display:grid;place-items:center;color:#8a4b12}
+.recipe-art svg{width:34px;height:34px}
+.recipe-info{padding:11px 12px;flex:1;min-width:0}
+.recipe-title{font-size:13.5px;font-weight:700}
+.recipe-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.recipe-meta{display:flex;gap:10px;margin-top:6px;font-size:10.5px;color:var(--muted);font-weight:600}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 0}
+.steps li{counter-increment:s;position:relative;padding:0 34px 14px 0;font-size:13px;line-height:1.8;color:#2c4652}
+.steps li::before{
+  content:counter(s);position:absolute;right:0;top:1px;width:24px;height:24px;border-radius:50%;
+  background:var(--sea);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;
+}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ing span{font-size:12px;background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:8px}
+.note{background:#fdf6e7;border:1px solid #f3e2bd;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.7;color:#7a5a14;margin-top:14px}
+
+/* ---------- weather ---------- */
+.hero-weather{padding-bottom:26px}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.wcell{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--shadow)}
+.wcell-k{font-size:11px;color:var(--muted);font-weight:600}
+.wcell-v{font-size:18px;font-weight:700;margin-top:4px;direction:rtl;text-align:right}
+.wcell-v small{font-size:11.5px;font-weight:600;color:var(--muted);margin-inline-start:2px}
+.hours{display:flex;gap:9px;overflow-x:auto;padding:4px 14px 16px;scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.hour{flex:0 0 62px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center;box-shadow:var(--shadow)}
+.hour-t{font-size:10.5px;color:var(--muted);font-weight:600}
+.hour-ico{margin:6px auto;width:24px;height:24px;color:var(--sea)}
+.hour-deg{font-size:12.5px;font-weight:700;direction:ltr}
+.hour-wind{font-size:9.5px;color:var(--muted);margin-top:3px;direction:ltr}
+.days{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 14px 16px;overflow:hidden;box-shadow:var(--shadow)}
+.day{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:12.5px}
+.day:last-child{border-bottom:0}
+.day-name{width:56px;font-weight:700}
+.day-ico{width:22px;height:22px;color:var(--sea)}
+.day-deg{margin-inline-start:auto;direction:ltr;font-weight:700}
+.day-deg span{color:var(--muted);font-weight:600;margin-inline-start:5px}
+
+/* ---------- spots / gear ---------- */
+.spot{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.spot-top{display:flex;align-items:center;gap:8px}
+.spot-name{font-size:14px;font-weight:700;flex:1}
+.spot-city{font-size:11px;color:var(--muted);font-weight:600}
+.spot-desc{font-size:12.5px;color:#2c4652;line-height:1.75;margin-top:7px}
+.spot-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+
+/* ---------- account ---------- */
+.profile{display:flex;align-items:center;gap:12px;padding:16px 14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(160deg,#0f9b9b,#0b4f6c);display:grid;place-items:center;color:#fff;flex:0 0 54px}
+.avatar svg{width:26px;height:26px}
+.cta{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 28px);margin:14px auto 0;background:#25d366;color:#fff;font-weight:700;font-size:14px;padding:13px;border-radius:14px;text-align:center;text-decoration:none;box-shadow:0 6px 18px rgba(37,211,102,.28)}
+.cta svg{width:21px;height:21px;flex:0 0 21px}
+.head-act{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;flex:0 0 34px}
+.head-act svg{width:18px;height:18px}
+.cta-sub{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px;padding:0 24px;line-height:1.7}
+.about{padding:6px 14px 24px}
+.about p{font-size:12px;color:var(--muted);line-height:1.8}
+
+/* ---------- city sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(6,43,58,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;max-height:82vh;display:flex;flex-direction:column;animation:up .22s ease}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.sheet-head h3{font-size:15px}
+.sheet-list{overflow-y:auto;padding:0 10px 18px}
+.gov{font-size:11px;font-weight:700;color:var(--muted);padding:12px 8px 6px}
+.city-item{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:11px 10px;border-radius:11px;font-size:13.5px;font-weight:600}
+.city-item:active,.city-item.sel{background:var(--sky)}
+.city-item .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:0 0 7px;opacity:.45;order:1}
+.city-item .nm{order:2;flex:1}
+.city-item .govtag{order:3;font-size:11px;color:#8aa0aa;font-weight:600}
+.city-item.sel .nm{color:var(--teal-dark)}
+.city-item.sel .dot{opacity:1}
+.empty{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 10px;line-height:1.8}
+.skel{background:linear-gradient(90deg,#eef3f5,#f7fafb,#eef3f5);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;color:transparent !important}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<noscript><div style="padding:24px;font-family:sans-serif">لازم تشغّل الجافاسكريبت عشان التطبيق يشتغل.</div></noscript>
+<script>
+/* بيانات تطبيق عجائب البحر — تُحدَّث مع كل إصدار */
+const CITIES = [
+  // البحر المتوسط
+  {id:'damietta', name:'دمياط', gov:'دمياط', lat:31.4175, lon:31.8144, sea:'med', seaName:'البحر المتوسط'},
+  {id:'portsaid', name:'بورسعيد', gov:'بورسعيد', lat:31.2653, lon:32.3019, sea:'med', seaName:'البحر المتوسط'},
+  {id:'alex', name:'الإسكندرية', gov:'الإسكندرية', lat:31.2001, lon:29.9187, sea:'med', seaName:'البحر المتوسط'},
+  {id:'rashid', name:'رشيد', gov:'البحيرة', lat:31.4044, lon:30.4164, sea:'med', seaName:'البحر المتوسط'},
+  {id:'baltim', name:'بلطيم', gov:'كفر الشيخ', lat:31.5786, lon:31.0910, sea:'med', seaName:'البحر المتوسط'},
+  {id:'matrouh', name:'مرسى مطروح', gov:'مطروح', lat:31.3543, lon:27.2373, sea:'med', seaName:'البحر المتوسط'},
+  {id:'arish', name:'العريش', gov:'شمال سيناء', lat:31.1316, lon:33.7984, sea:'med', seaName:'البحر المتوسط'},
+  // البحر الأحمر وخليج السويس
+  {id:'hurghada', name:'الغردقة', gov:'البحر الأحمر', lat:27.2579, lon:33.8116, sea:'red', seaName:'البحر الأحمر'},
+  {id:'safaga', name:'سفاجا', gov:'البحر الأحمر', lat:26.7490, lon:33.9358, sea:'red', seaName:'البحر الأحمر'},
+  {id:'quseir', name:'القصير', gov:'البحر الأحمر', lat:26.1040, lon:34.2814, sea:'red', seaName:'البحر الأحمر'},
+  {id:'marsaalam', name:'مرسى علم', gov:'البحر الأحمر', lat:25.0670, lon:34.9000, sea:'red', seaName:'البحر الأحمر'},
+  {id:'suez', name:'السويس', gov:'السويس', lat:29.9668, lon:32.5498, sea:'red', seaName:'خليج السويس'},
+  {id:'ismailia', name:'الإسماعيلية', gov:'الإسماعيلية', lat:30.5965, lon:32.2715, sea:'red', seaName:'قناة السويس'},
+  // النيل
+  {id:'cairo', name:'القاهرة', gov:'القاهرة', lat:30.0444, lon:31.2357, sea:'nile', seaName:'نهر النيل'},
+  {id:'luxor', name:'الأقصر', gov:'الأقصر', lat:25.6872, lon:32.6396, sea:'nile', seaName:'نهر النيل'},
+  {id:'aswan', name:'أسوان', gov:'أسوان', lat:24.0889, lon:32.8998, sea:'nile', seaName:'نهر النيل'}
+];
+
+/* الفن: شكل السمكة ولونها */
+const FISH = [
+  // ===== البحر المتوسط =====
+  {id:'denis', ar:'دنيس', en:'Gilthead seabream', sci:'Sparus aurata', hab:'med', months:[9,10,11,0,1,2],
+   bait:'جمبري، سبيط، دود بحري، وعجينة سمك', where:'المياه الضحلة والصخرية ومصبات المصارف',
+   size:'20 – 45 سم', depth:'2 – 30 متر', note:'من أشهر أسماك الساحل المصري وأغلاها سعرًا. بيدخل المياه الضحلة في الشتا.',
+   art:{c1:'#9db6c4', c2:'#e6eef2', fin:'#5c7f92', pattern:'plain', shape:'bream'}},
+  {id:'qarous', ar:'قاروص', en:'European seabass', sci:'Dicentrarchus labrax', hab:'med', months:[10,11,0,1,2],
+   bait:'بوري صغير حي، جمبري، وطعم صناعي', where:'قريب من الساحل، مصبات المصارف والصخور',
+   size:'25 – 60 سم', depth:'1 – 20 متر', note:'بيحب المياه المختلطة بين المالحة والعذبة، وبيتحرك أكتر بالليل.',
+   art:{c1:'#a8b8c0', c2:'#eef3f5', fin:'#6b8593', pattern:'plain', shape:'long'}},
+  {id:'lout', ar:'لوت', en:'Meagre', sci:'Argyrosomus regius', hab:'med', months:[8,9,10,11,0,1],
+   bait:'سردين، سبيط، شرائح سمك', where:'المياه المتوسطة والعميقة قرب القاع الصخري',
+   size:'40 – 120 سم', depth:'10 – 60 متر', note:'من أقوى الأسماك في السحب. بيطلع قريب من الساحل في الخريف.',
+   art:{c1:'#b3bec6', c2:'#f0f4f6', fin:'#6f8896', pattern:'plain', shape:'long'}},
+  {id:'bouri', ar:'بوري', en:'Flathead grey mullet', sci:'Mugil cephalus', hab:'med', months:[8,9,10,11,0],
+   bait:'عجينة خبز، طحين، دود', where:'المصبات، البحيرات، والمياه الضحلة',
+   size:'20 – 50 سم', depth:'سطح – 10 متر', note:'بيسبح في أسراب. موسمه الأساسي في الخريف، وهو أساس الفسيخ والملوحة.',
+   art:{c1:'#93a7b2', c2:'#e4edf1', fin:'#5a7482', pattern:'stripes', shape:'long'}},
+  {id:'sardine', ar:'سردين', en:'European pilchard', sci:'Sardina pilchardus', hab:'med', months:[3,4,5,6,7,8],
+   bait:'ريشة صغيرة (سابيكي) أو شبكة', where:'قريب من السطح في أسراب كبيرة',
+   size:'10 – 20 سم', depth:'سطح – 20 متر', note:'أهم طعم طبيعي للأسماك الكبيرة، وبيتصاد بالريشة في الصيف.',
+   art:{c1:'#7f97ab', c2:'#e9f1f6', fin:'#4d6a80', pattern:'plain', shape:'small'}},
+  {id:'ancho', ar:'بلم (أنشوجة)', en:'European anchovy', sci:'Engraulis encrasicolus', hab:'med', months:[3,4,5,6,7,8],
+   bait:'ريشة صغيرة جدًا أو شبكة', where:'المياه الساحلية قريبة من السطح',
+   size:'8 – 15 سم', depth:'سطح – 15 متر', note:'بيتحرك في أسراب ضخمة، وبيستخدم طعم وبيتخلل كمان.',
+   art:{c1:'#8aa3b5', c2:'#eef5f8', fin:'#55738a', pattern:'plain', shape:'small'}},
+  {id:'tuna', ar:'تونة', en:'Atlantic bluefin tuna', sci:'Thunnus thynnus', hab:'med', months:[5,6,7,8],
+   bait:'طعم صناعي، سردين حي، أو جر', where:'المياه العميقة بعيد عن الساحل',
+   size:'1 – 2.5 متر', depth:'20 – 200 متر', note:'سمكة المحترفين. بتحتاج ماكينة كبيرة وخيط قوي وقارب.',
+   art:{c1:'#3f5f7a', c2:'#cfdde7', fin:'#2b4358', pattern:'plain', shape:'tuna'}},
+  {id:'esqomari', ar:'إسقمري (ماكريل)', en:'Atlantic mackerel', sci:'Scomber scombrus', hab:'med', months:[2,3,4,5,8,9,10],
+   bait:'ريشة، سردين، وطعم صناعي صغير', where:'المياه الساحلية والأسطح',
+   size:'20 – 40 سم', depth:'سطح – 50 متر', note:'سريع وبيتحرك في أسراب. من أحلى الأسماك في الصيد بالريشة.',
+   art:{c1:'#5d7f96', c2:'#dfe9ef', fin:'#3d5b6f', pattern:'stripes', shape:'long'}},
+  {id:'sharghoush', ar:'شرغوش', en:'White grouper', sci:'Epinephelus aeneus', hab:'med', months:[4,5,6,7,8,9],
+   bait:'سبيط، سمك حي، وجمبري كبير', where:'الصخور والحطام والقاع الصلب',
+   size:'30 – 80 سم', depth:'10 – 80 متر', note:'بيستخبى في الصخور. بياخد الطعم بسرعة وبيرجع للصخرة على طول.',
+   art:{c1:'#a99c86', c2:'#efe7da', fin:'#7d715c', pattern:'spots', shape:'grouper'}},
+  {id:'mousa', ar:'موسى (لسان)', en:'Common sole', sci:'Solea solea', hab:'med', months:[9,10,11,0,1,2],
+   bait:'دود بحري، جمبري صغير', where:'القاع الرملي والطيني الضحل',
+   size:'15 – 35 سم', depth:'2 – 40 متر', note:'بتنام على القاع وبتتغطى بالرمل، فالصيد محتاج ثقل يخلي الطعم على الأرض.',
+   art:{c1:'#a89a83', c2:'#efe9dd', fin:'#7c7059', pattern:'plain', shape:'flat'}},
+  {id:'dik', ar:'ديك البحر', en:'Tub gurnard', sci:'Chelidonichthys lucerna', hab:'med', months:[10,11,0,1,2],
+   bait:'دود بحري، جمبري، شرائح سردين', where:'القاع الرملي والطيني',
+   size:'20 – 40 سم', depth:'5 – 60 متر', note:'له زعانف شكلها أجنحة. لحمه حلو وسعره معقول.',
+   art:{c1:'#c2705a', c2:'#f3ded6', fin:'#8f4a3a', pattern:'plain', shape:'gurnard'}},
+  {id:'margan', ar:'مرجان', en:'Red porgy', sci:'Pagrus pagrus', hab:'med', months:[9,10,11,0,1,2],
+   bait:'جمبري، سبيط، دود', where:'الصخور والمناطق المفتوحة القريبة من القاع',
+   size:'20 – 45 سم', depth:'10 – 80 متر', note:'لونه وردي محمر. من أجمل أسماك الساحل شكلًا وطعمًا.',
+   art:{c1:'#d98a86', c2:'#f8e3e1', fin:'#a75d5a', pattern:'plain', shape:'bream'}},
+  {id:'boqa', ar:'بوقة', en:'Bogue', sci:'Boops boops', hab:'med', months:[8,9,10,11,0,1,2],
+   bait:'دود، جمبري صغير، وعجينة', where:'قريب من السطح حول الصخور والمراسي',
+   size:'12 – 25 سم', depth:'سطح – 30 متر', note:'بتدور في أسراب، وبتنفع طعم للأسماك الكبيرة كمان.',
+   art:{c1:'#8fa9b8', c2:'#e8f1f5', fin:'#5a7a8c', pattern:'plain', shape:'small'}},
+  {id:'barboni', ar:'بربوني', en:'Red mullet', sci:'Mullus barbatus', hab:'med', months:[9,10,11,0,1,2,3],
+   bait:'دود بحري، جمبري صغير', where:'القاع الرملي والطيني',
+   size:'12 – 25 سم', depth:'5 – 60 متر', note:'عنده شعيرات تحت الفم بيحس بيها بالأكل في الرمل.',
+   art:{c1:'#d1735f', c2:'#f7ddd4', fin:'#a04e3e', pattern:'plain', shape:'long'}},
+  {id:'crab', ar:'كابوريا', en:'Blue crab', sci:'Callinectes sapidus', hab:'med', months:[4,5,6,7,8,9],
+   bait:'سمك طازج أو سبيط في شبكة أو مصيدة', where:'المصبات والمياه الضحلة والقاع الطيني',
+   size:'10 – 20 سم عرض', depth:'1 – 15 متر', note:'مش سمكة، لكنها من أهم مصايد الساحل. بتتصاد بالمصايد والشباك.',
+   art:{c1:'#3f7a8c', c2:'#d5e7ec', fin:'#2c5a68', pattern:'plain', shape:'crab'}},
+  {id:'shrimp', ar:'جمبري', en:'Caramote prawn', sci:'Penaeus kerathurus', hab:'med', months:[4,5,6,7,8,9,10],
+   bait:'شبكة جر أو مصيدة', where:'القاع الرملي والطيني',
+   size:'10 – 20 سم', depth:'5 – 50 متر', note:'موسمه في الصيف. بيطلع بالليل وبيتحرك مع القمر.',
+   art:{c1:'#d98f6a', c2:'#f7e3d6', fin:'#a8623f', pattern:'plain', shape:'shrimp'}},
+  {id:'sebia', ar:'سبيط (سيبيا)', en:'Common cuttlefish', sci:'Sepia officinalis', hab:'med', months:[9,10,11,0,1,2],
+   bait:'طعم صناعي خاص بالسبيط أو سمكة صغيرة', where:'القاع الرملي والحشائش البحرية',
+   size:'15 – 40 سم', depth:'2 – 60 متر', note:'بيتغير لونه. بيقرب من الساحل في الشتا عشان يبيض.',
+   art:{c1:'#c9b39a', c2:'#f0e6d8', fin:'#96795c', pattern:'spots', shape:'squid'}},
+  {id:'octopus', ar:'أخطبوط', en:'Common octopus', sci:'Octopus vulgaris', hab:'med', months:[8,9,10,11,0,1],
+   bait:'مصيدة أو جر بسمكة على القاع', where:'الصخور والشقوق والقاع الصلب',
+   size:'30 – 80 سم', depth:'2 – 50 متر', note:'بيطلع بالليل. محتاج صبر ومكان صخري.',
+   art:{c1:'#b06a63', c2:'#f0d9d6', fin:'#844b46', pattern:'plain', shape:'octopus'}},
+
+  // ===== البحر الأحمر =====
+  {id:'hamour', ar:'هامور', en:'Areolate grouper', sci:'Epinephelus areolatus', hab:'red', months:[2,3,4,5,8,9,10],
+   bait:'سبيط، سمك حي، جمبري كبير', where:'الشعاب والصخور المرجانية',
+   size:'30 – 70 سم', depth:'5 – 60 متر', note:'ملك صيد البحر الأحمر. بيحب الشعب المرجانية والحطام.',
+   art:{c1:'#9c8f7a', c2:'#ece2d2', fin:'#6f6454', pattern:'spots', shape:'grouper'}},
+  {id:'hareed', ar:'حريد', en:'Coral trout', sci:'Plectropomus pessuliferus', hab:'red', months:[3,4,5,6,7,8,9],
+   bait:'سمك حي، سبيط', where:'الشعاب المرجانية والحواف',
+   size:'35 – 90 سم', depth:'5 – 50 متر', note:'لونه أحمر ببقع زرقاء. من أقوى أسماك الشعاب في السحب.',
+   art:{c1:'#c8564c', c2:'#f6dcd8', fin:'#93352e', pattern:'spots', shape:'grouper'}},
+  {id:'shour', ar:'شعور', en:'Spangled emperor', sci:'Lethrinus nebulosus', hab:'red', months:[3,4,5,6,7,8,9,10],
+   bait:'جمبري، سبيط، سمك صغير', where:'القاع الرملي حول الشعاب',
+   size:'25 – 60 سم', depth:'3 – 50 متر', note:'من أكتر الأسماك المنتشرة في البحر الأحمر، وبتنفع على الجر.',
+   art:{c1:'#b8b09a', c2:'#f1ece1', fin:'#877f6b', pattern:'stripes', shape:'bream'}},
+  {id:'melokhia', ar:'أبو ملوخية (ببغاء)', en:'Blue-barred parrotfish', sci:'Scarus ghobban', hab:'red', months:[4,5,6,7,8,9],
+   bait:'جمبري، سبيط، عجينة', where:'الشعاب المرجانية الضحلة',
+   size:'25 – 50 سم', depth:'1 – 25 متر', note:'ألوانه زاهية جدًا. بيقرض المرجان، فبيحتاج صنارة قوية.',
+   art:{c1:'#3fa3a0', c2:'#dcf1f0', fin:'#2b7a78', pattern:'bands', shape:'bream'}},
+  {id:'saggan', ar:'سجان', en:'Doctorfish', sci:'Acanthurus gahhm', hab:'red', months:[5,6,7,8,9,10],
+   bait:'جمبري صغير، عجينة، طحالب', where:'الشعاب الضحلة والحواف المرجانية',
+   size:'15 – 30 سم', depth:'1 – 20 متر', note:'بيتحرك في مجموعات. صيده ممتع بالسنارة الخفيفة.',
+   art:{c1:'#4b6f8c', c2:'#dbe7ef', fin:'#33506a', pattern:'plain', shape:'bream'}},
+  {id:'kashar', ar:'كشر', en:'Orange-spotted trevally', sci:'Carangoides bajad', hab:'red', months:[4,5,6,7,8,9,10],
+   bait:'سردين، طعم صناعي، جمبري', where:'الحواف المرجانية والمياه المفتوحة',
+   size:'25 – 60 سم', depth:'2 – 40 متر', note:'سمكة سريعة وعدائية للطعم. من أحلى صيد بالطعم الصناعي.',
+   art:{c1:'#b9b394', c2:'#f2eee0', fin:'#8b855f', pattern:'spots', shape:'trevally'}},
+  {id:'gaafar', ar:'جعفر (كنعد)', en:'Narrow-barred Spanish mackerel', sci:'Scomberomorus commerson', hab:'red', months:[3,4,5,6,7,8,9],
+   bait:'طعم صناعي سريع، سردين حي', where:'المياه المفتوحة وحواف الشعاب',
+   size:'50 – 130 سم', depth:'5 – 60 متر', note:'من أسرع أسماك البحر الأحمر. بيقطع الخيط بسنانه لو مش مربوط كويس.',
+   art:{c1:'#6d90a8', c2:'#e2edf4', fin:'#47677d', pattern:'bands', shape:'tuna'}},
+  {id:'yft', ar:'تونة صفراء الزعانف', en:'Yellowfin tuna', sci:'Thunnus albacares', hab:'red', months:[5,6,7,8,9,10],
+   bait:'طعم صناعي، سردين حي، جر', where:'المياه العميقة والمفتوحة',
+   size:'80 – 180 سم', depth:'20 – 150 متر', note:'محتاجة قارب وماكينات كبيرة. مش صيد من الشط.',
+   art:{c1:'#3d5f7d', c2:'#d6e3ec', fin:'#294257', pattern:'plain', shape:'tuna'}},
+  {id:'barracuda', ar:'باراكودا (ناجل)', en:'Pickhandle barracuda', sci:'Sphyraena jello', hab:'red', months:[5,6,7,8,9,10],
+   bait:'طعم صناعي لامع، سمكة صغيرة', where:'الحواف والمياه المفتوحة قرب الشعاب',
+   size:'60 – 150 سم', depth:'2 – 50 متر', note:'أسنانها حادة جدًا، لازم سلك قبل الطعم. الصغيرة أفضل للأكل.',
+   art:{c1:'#8fa5b2', c2:'#e6eef2', fin:'#5f7784', pattern:'bands', shape:'long'}},
+
+  {id:'naso', ar:'أبو قرن', en:'Bluespine unicornfish', sci:'Naso unicornis', hab:'red', months:[4,5,6,7,8,9],
+   bait:'جمبري، عجينة، طحالب', where:'حواف الشعاب والمياه المفتوحة القريبة',
+   size:'30 – 70 سم', depth:'2 – 30 متر', note:'عنده قرن صغير على الجبهة. بيتحرك في مجموعات على الحواف المرجانية.',
+   art:{c1:'#6e8fa6', c2:'#e2eef4', fin:'#4a6b82', pattern:'plain', shape:'bream'}},
+  {id:'stonefish', ar:'سمكة الحجر', en:'Reef stonefish', sci:'Synanceia verrucosa', hab:'red', months:[4,5,6,7,8,9],
+   bait:'مش هدف للصيد — خد بالك منها', where:'الشعاب الضحلة والقاع الصخري، وبتشبه الحجر تمامًا',
+   size:'20 – 40 سم', depth:'0 – 20 متر', note:'أخطر سمكة في البحر الأحمر. أشواكها سامة جدًا وبتدوس عليها بالغلط. لو حصل لمس، اطلع من المية واتصل بالإسعاف على طول.',
+   art:{c1:'#8d8371', c2:'#e7e0d2', fin:'#6a6252', pattern:'spots', shape:'grouper'}},
+  {id:'lionfish', ar:'دجاجة البحر', en:'Lionfish', sci:'Pterois volitans', hab:'red', months:[4,5,6,7,8,9,10],
+   bait:'جمبري صغير، سمك صغير', where:'الشعاب المرجانية والحطام',
+   size:'15 – 35 سم', depth:'1 – 40 متر', note:'أشواكها السامة بتوجع جدًا. لو هتتعامل معاها استخدم كماشة طويلة، ومتلمسهاش بإيدك.',
+   art:{c1:'#c07a63', c2:'#f6e2d9', fin:'#8f5140', pattern:'bands', shape:'gurnard'}},
+  {id:'sultan', ar:'سلطان إبراهيم', en:'Goldband goatfish', sci:'Upeneus moluccensis', hab:'med', months:[6,7,8,9,10],
+   bait:'جمبري صغير، دود، شرائح سبيط', where:'القاع الرملي والطيني',
+   size:'12 – 22 سم', depth:'5 – 60 متر', note:'قريب من البربوني. لونه وردي بخطوط صفرا، وسعره أرخص.',
+   art:{c1:'#d98b6f', c2:'#f8e2d6', fin:'#a55c43', pattern:'stripes', shape:'long'}},
+  // ===== النيل =====
+  {id:'bolti', ar:'بلطي نيلي', en:'Nile tilapia', sci:'Oreochromis niloticus', hab:'nile', months:[3,4,5,6,7,8,9],
+   bait:'دود أرضي، عجينة، جمبري صغير', where:'النيل والترع والبحيرات',
+   size:'15 – 30 سم', depth:'1 – 10 متر', note:'أشهر سمكة في مصر. بتدور في أسراب وبتقرب من الشط في الصيف.',
+   art:{c1:'#8d9a8e', c2:'#e8ece7', fin:'#5e6b60', pattern:'stripes', shape:'bream'}},
+  {id:'qishr', ar:'قشر بياض', en:'Nile perch', sci:'Lates niloticus', hab:'nile', months:[4,5,6,7,8,9],
+   bait:'سمكة صغيرة حية، جمبري، شرائح سمك', where:'المياه العميقة ومجاري النيل الواسعة',
+   size:'40 – 100 سم', depth:'3 – 30 متر', note:'من أكبر أسماك النيل. بيهجم على الطعم بقوة، ومحتاج خيط قوي.',
+   art:{c1:'#9aa4a8', c2:'#eef2f3', fin:'#6b7579', pattern:'plain', shape:'grouper'}},
+  {id:'banni', ar:'بني (شلب)', en:'Nile barbel', sci:'Barbus bynni', hab:'nile', months:[4,5,6,7,8,9],
+   bait:'عجينة، دود، حبوب مسلوقة', where:'النيل والترع الكبيرة',
+   size:'20 – 50 سم', depth:'2 – 15 متر', note:'بيتحرك قرب القاع. بياخد العجينة بسرعة.',
+   art:{c1:'#a9a68d', c2:'#f0eee2', fin:'#7d7a63', pattern:'plain', shape:'long'}},
+  {id:'lebees', ar:'لبيس', en:'Bagrus catfish', sci:'Bagrus bajad', hab:'nile', months:[5,6,7,8,9,10],
+   bait:'دود، جمبري، شرائح سمك', where:'القاع الطيني في النيل والترع',
+   size:'25 – 60 سم', depth:'2 – 20 متر', note:'بيطلع بالليل أكتر. شوكة ظهره محتاجة حذر عند الفك.',
+   art:{c1:'#7c7f88', c2:'#e5e6ea', fin:'#55585f', pattern:'plain', shape:'long'}},
+  {id:'qarmout', ar:'قرموط', en:'African sharptooth catfish', sci:'Clarias gariepinus', hab:'nile', months:[4,5,6,7,8,9,10],
+   bait:'دود، سمك صغير، أشياء دهنية', where:'الترع والمصارف والقاع الطيني',
+   size:'30 – 80 سم', depth:'1 – 10 متر', note:'بيتنفس من الجو، فبيقدر يعيش في مية قليلة الأكسجين. بيطلع بالليل.',
+   art:{c1:'#5f6469', c2:'#dcdde0', fin:'#3f4347', pattern:'plain', shape:'long'}},
+  {id:'carp', ar:'كارب', en:'Common carp', sci:'Cyprinus carpio', hab:'nile', months:[3,4,5,6,7,8,9,10],
+   bait:'عجينة ذرة، حبوب، طعم حلو', where:'المزارع السمكية والنيل والترع',
+   size:'30 – 70 سم', depth:'1 – 8 متر', note:'بيحب العجينة الحلوة. صيده محتاج صبر وطعم ثابت في مكانه.',
+   art:{c1:'#a68a63', c2:'#efe3cf', fin:'#7b6344', pattern:'plain', shape:'bream'}},
+  {id:'raad', ar:'رعاد (بياض)', en:'Electric catfish', sci:'Malapterurus electricus', hab:'nile', months:[5,6,7,8,9],
+   bait:'دود، شرائح سمك', where:'القاع الطيني في النيل والترع',
+   size:'20 – 60 سم', depth:'2 – 15 متر', note:'بيفرز شحنة كهربية خفيفة للدفاع. لو طلع في الصنارة، اقطعه في المية وبعدين اتعامل معاه بحذر.',
+   art:{c1:'#8b8574', c2:'#eae7dc', fin:'#615c4f', pattern:'spots', shape:'long'}}
+];
+
+const RECIPES = [
+  {id:'grill', title:'سمك مشوي على الفحم', sub:'دنيس أو قاروص أو لوت', time:'40 دقيقة', serves:'4 أفراد', art:'flame',
+   ing:['سمكة كاملة 1.5 كجم منظفة','ليمون 3 حبات','ثوم 6 فصوص','كمون وكسبرة ناشفة','ملح وفلفل','زيت زيتون','شبت وبقدونس'],
+   steps:['نظّف السمكة كويس واغسلها بمية وليمون، وسيب الرأس لو بتحبه.',
+     'اعمل شقوق صغيرة على جنبي السمكة عشان التتبيلة توصل للحم.',
+     'اخلط الثوم المفروم مع الكمون والكسبرة والملح والفلفل وزيت الزيتون وعصير ليمون.',
+     'حط التتبيلة في الشقوق وجوه بطن السمكة، وحشّي البطن بالليمون والشبت.',
+     'سيبها في التلاجة نص ساعة عشان تتشرب.',
+     'حطها على الشواية على نار متوسطة، واقلّبها مرة واحدة بعد 10 دقايق لكل وش.',
+     'قدّمها بعصير ليمون وطحينة وسلطة.']},
+  {id:'oven', title:'دنيس في الفرن بالبطاطس', sub:'أسهل وجبة سمك في البيت', time:'45 دقيقة', serves:'4 أفراد', art:'oven',
+   ing:['دنيس 1 كجم','بطاطس 4 حبات مقطعة حلقات','طماطم 2 حبة','فلفل ألوان','ثوم وليمون','زيت زيتون وكمون'],
+   steps:['سخّن الفرن على 200 درجة.',
+     'رصّ حلقات البطاطس والطماطم والفلفل في صينية بزيت زيتون وملح.',
+     'حط السمكة المتبلة فوق الخضار.',
+     'غطّي الصينية بورق فويل وادخلها الفرن 20 دقيقة.',
+     'شيل الفويل وسيبها 10 دقايق كمان عشان الوش يحمّر.',
+     'قدّمها بالصينية نفسها مع أرز أبيض.']},
+  {id:'sayadiya', title:'صيادية السمك', sub:'أكلة بحري الأصل', time:'50 دقيقة', serves:'4 أفراد', art:'pot',
+   ing:['سمك بوري أو لوت 1 كجم','أرز مصري 2 كوب','بصل 3 حبات','كمون وكسبرة وكزبرة ناشفة','زيت','ليمون','صنوبر أو لوز محمص'],
+   steps:['شوّح البصل المقطع لحد ما يبقى بني غامق، وشيل نص الكمية على جنب للتزيين.',
+     'حط التوابل على البصل وقلّب دقيقة، بعدين ضيف مية سخنة واتركها تغلي 10 دقايق.',
+     'صفّي الشوربة دي وارجعها للحلة، واغلي فيها السمك 10 دقايق بس.',
+     'شيل السمك على جنب، واستخدم نفس الشوربة في تسوية الأرز.',
+     'سوّي الأرز في الشوربة لحد ما يستوي، وبيبقى لونه بني.',
+     'حط الأرز في طبق التقديم، وفوقه السمك، وبصل محمر وصنوبر وليمون.']},
+  {id:'bouri-fry', title:'بوري مقلي بالردة', sub:'طريقة دمياطية قديمة', time:'30 دقيقة', serves:'3 أفراد', art:'pan',
+   ing:['بوري 1 كجم مقطع','ردة (نخالة) كوب','دقيق نص كوب','ثوم وكمون وملح','زيت للقلي','ليمون'],
+   steps:['تبّل السمك بالثوم والكمون والملح والليمون وسيبه ربع ساعة.',
+     'اخلط الردة مع الدقيق.',
+     'دحرج كل قطعة في الخليط لحد ما تتغطى كلها.',
+     'سخّن الزيت كويس، واقلي السمك 4 دقايق لكل وش لحد ما يبقى ذهبي.',
+     'حطه على ورق مطبخ يشيل الزيت، وقدّمه بليمون وسلطة خضرا.']},
+  {id:'sardine', title:'سردين مقلي أو مشوي', sub:'رخيص وسريع ومغذي', time:'20 دقيقة', serves:'3 أفراد', art:'pan',
+   ing:['سردين 1 كجم منظف','دقيق أو ردة','ثوم وكمون وكزبرة','ليمون','زيت'],
+   steps:['نظّف السردين وشيل المصارين وسيبه بالرأس لو بتحبه.',
+     'تبّله بالثوم والكمون والكزبرة والليمون 10 دقايق.',
+     'دحرجه في الدقيق أو الردة.',
+     'اقليه في زيت سخن دقيقتين لكل وش، أو اشويه على الفحم.',
+     'قدّمه سخن مع عيش بلدي وسلطة.']},
+  {id:'kofta', title:'كفتة سمك', sub:'لما يكون فيه سمك مفروم', time:'35 دقيقة', serves:'4 أفراد', art:'pan',
+   ing:['سمك مفروم 500 جم','بصل مفروم ومصفى','بقدونس وشبت','بيضة','بقسماط','كمون وكزبرة وملح','زيت'],
+   steps:['اخلط السمك المفروم مع البصل المصفى والبقدونس والشبت.',
+     'ضيف البيضة والبقسماط والتوابل واعجن كويس.',
+     'شكّل أقراص أو أصابع.',
+     'اقليها في زيت متوسط الحرارة أو اشويها في الفرن.',
+     'قدّمها مع طحينة وسلطة.']},
+  {id:'soup', title:'شوربة سمك بحري', sub:'دفا الشتا', time:'40 دقيقة', serves:'4 أفراد', art:'pot',
+   ing:['رأس وعظام سمك 500 جم','بصل وجزر وكرفس','ثوم','كمون وكزبرة','ليمون','أرز أو شعرية','كزبرة خضرا'],
+   steps:['شوّح البصل والجزر والكرفس في شوية زيت.',
+     'ضيف رأس السمك والعظام وغطيهم بمية.',
+     'اتركهم يغلوا على نار هادية 25 دقيقة وشيل الريم.',
+     'صفّي الشوربة وارجعها للنار، وضيف التوابل والثوم.',
+     'ضيف الأرز أو الشعرية وسيبها 10 دقايق.',
+     'قدّمها بليمون وكزبرة خضرا.']},
+  {id:'tahina', title:'سمك بصلصة الطحينة', sub:'طريقة شامية مشهورة في مصر', time:'40 دقيقة', serves:'4 أفراد', art:'pot',
+   ing:['سمك فيليه أو كامل 1 كجم','طحينة نص كوب','ليمون 2','ثوم','كمون','بصل مفروم','زيت زيتون','صنوبر'],
+   steps:['اقلي أو اشوي السمك نص سوا ورشّه بالكمون.',
+     'اخلط الطحينة مع الليمون والثوم والمية لحد ما تبقى سائلة.',
+     'شوّح البصل في زيت زيتون وحط السمك في صينية.',
+     'صبّ صلصة الطحينة فوق السمك.',
+     'ادخلها الفرن 15 دقيقة على 180 درجة.',
+     'زيّنها بالصنوبر والبقدونس وقدّمها بأرز.']},
+  {id:'fesikh', title:'الفسيخ والملوحة', sub:'تراث دمياطي في شم النسيم', time:'تحضير أسابيع', serves:'عيلة', art:'jar',
+   ing:['بوري طازج','ملح خشن','برميل أو وعاء محكم','ليمون وبصل للتقديم'],
+   steps:['الفسيخ والملوحة بيعتمدوا على تمليح البوري وتخزينه في مكان بارد لأسابيع.',
+     'الطريقة الصح بتتعلم من أهل الصنعة في دمياط، والنسب بتتغير حسب حجم السمكة والجو.',
+     'السمك المملح بيتقدم بليمون وبصل وطحينة.',
+     'خد بالك: لو الريحة نفاذة أو الطعم لاذع أو فيه تغير في اللون، ارميه ومتاكلوش.',
+     'الفسيخ مش مناسب للحوامل ولا للأطفال ولا لأصحاب الضغط، ولو فيه حساسية أو مرض مزمن اسأل الدكتور الأول.'],
+   note:'الفسيخ سمك مملح نيء. الأمان أهم من الطعم: اشتريه من مكان معروف وسمعته كويسة، ولو شكيت في أي حاجة ارميه.'}
+];
+
+const SPOTS = [
+  {city:'damietta', name:'رأس البر — اللسان', type:'بحر', desc:'مكان التقاء البحر بالبحيرة. صيد من الشط بالسنارة أو الريشة، وأحسن وقت قبل الفجر وبعد المغرب.', fish:['بوري','دنيس','قاروص','سردين']},
+  {city:'damietta', name:'عزبة البرج', type:'بحر', desc:'من أقدم موانئ الصيد في مصر. قوارب كتير وأسماك ساحلية طول السنة.', fish:['دنيس','لوت','بوري']},
+  {city:'damietta', name:'بحيرة المنزلة', type:'بحيرة', desc:'بحيرة واسعة ورخيصة الصيد. أحسن حاجة فيها الصبح بدري، وفيها بوري وبلطي وبعض أسماك البحر.', fish:['بوري','بلطي','لبيس']},
+  {city:'damietta', name:'كوبري دمياط الجديد', type:'نهر', desc:'النيل عند دمياط. صيد من على الكوبري بالليل، وسمك النيل بيقرب من النور.', fish:['بلطي','قشر بياض','قرموط']},
+  {city:'portsaid', name:'بورفؤاد — الشط', type:'بحر', desc:'شط طويل بيتصاد منه بالسنارة. الهوا بيلعب دور، اختار يوم هوا فيه هادي.', fish:['بوري','دنيس','قاروص']},
+  {city:'portsaid', name:'مدخل القناة', type:'بحر', desc:'مياه مختلطة، أسماك مهاجرة كتير. أحسن وقت مع تغير المد.', fish:['قاروص','لوت','شرغوش']},
+  {city:'alex', name:'الأنفوشي والمكس', type:'بحر', desc:'صخور وميناء قديم. صيد من على الصخر، محتاج حذر في الأيام اللي فيها موج.', fish:['دنيس','مرجان','شرغوش','بوقة']},
+  {city:'alex', name:'أبو قير', type:'بحر', desc:'منطقة صيد قديمة. أسماك ساحلية ومصبات، وأحسن وقت الفجر.', fish:['قاروص','دنيس','بوري']},
+  {city:'alex', name:'شط سيدي كرير', type:'بحر', desc:'شط رملي مفتوح. مناسب للريشة والسردين في الصيف.', fish:['سردين','بلم','إسقمري']},
+  {city:'rashid', name:'رشيد — مصب النيل', type:'بحر', desc:'مصب النيل في البحر، مياه مختلطة وأسماك كتير بتمر منها.', fish:['قاروص','بوري','دنيس']},
+  {city:'baltim', name:'برج البرلس', type:'بحيرة', desc:'بحيرة البرلس. صيد من القوارب، وأسعارها معقولة.', fish:['بوري','بلطي','لبيس']},
+  {city:'matrouh', name:'مرسى مطروح والشاطئ العام', type:'بحر', desc:'مية صافية وصخور. من أحلى أماكن الصيد بالسنارة في مصر.', fish:['شرغوش','دنيس','مرجان','أخطبوط']},
+  {city:'arish', name:'شط العريش', type:'بحر', desc:'شط طويل رملي. أحسن وقت الصبح بدري، والهوا الشمالي بيجيب أسماك.', fish:['بوري','قاروص','سردين']},
+  {city:'hurghada', name:'الجونة ومكادي', type:'بحر', desc:'شعاب مرجانية قريبة من الشط. الصيد بالسنارة من الشط أو بالقارب.', fish:['هامور','شعور','سجان','أبو ملوخية']},
+  {city:'hurghada', name:'أبو رمادة والشعاب البحرية', type:'بحر', desc:'مناطق شعاب عميقة. الأفضل بقارب ومعاك مرشد.', fish:['حريد','هامور','كشر']},
+  {city:'safaga', name:'ميناء سفاجا والشعاب القريبة', type:'بحر', desc:'مياه مفتوحة وأسماك كبيرة. الجر بالطعم الصناعي شغال كويس هنا.', fish:['جعفر','تونة','كشر']},
+  {city:'quseir', name:'شمال القصير', type:'بحر', desc:'شعاب هادية وأسماك كتير قريبة من الشط.', fish:['شعور','هامور','سجان']},
+  {city:'marsaalam', name:'مرسى علم — أبو دباب', type:'بحر', desc:'من أنضف مناطق البحر الأحمر. الصيد بالقارب أو من الشط في المية الضحلة.', fish:['شعور','حريد','هامور']},
+  {city:'suez', name:'الأدبية وفياض', type:'بحر', desc:'خليج السويس. أسماك كتير ومد قوي، تابع حركة المية قبل ما تنزل.', fish:['بوري','قاروص','شعور']},
+  {city:'ismailia', name:'قناة السويس والتمساح', type:'بحر', desc:'مياه القناة فيها أسماك مهاجرة. صيد من الشط في المناطق المسموح بيها بس.', fish:['بوري','قاروص','بلطي']},
+  {city:'cairo', name:'كورنيش النيل', type:'نهر', desc:'صيد من الشط في المناطق المفتوحة. أحسن وقت قبل الشروق وبعد المغرب.', fish:['بلطي','قشر بياض','قرموط','بني']},
+  {city:'luxor', name:'النيل في الأقصر', type:'نهر', desc:'مية هادية وسمك نيل كتير. الصيد بالعجينة والدود شغال كويس.', fish:['بلطي','بني','لبيس','قرموط']},
+  {city:'aswan', name:'النيل في أسوان وبحيرة ناصر', type:'نهر', desc:'مناطق صيد واسعة، وفيها أسماك كبيرة. محتاج تصريح في بعض المناطق.', fish:['قشر بياض','بلطي','لبيس']}
+];
+
+const GEAR = [
+  {id:'rod', name:'السنارة (القصبة)', sub:'أول حاجة تشتريها', icon:'rod',
+   points:['للمبتدئ: سنارة 2.7 – 3.6 متر، مرنة ومش تقيلة.','من الشط: 3.6 – 4.5 متر عشان ترمي أطول.','من القارب: 1.8 – 2.4 متر سهلة الحركة.','الجرافيت أخف وأقوى من الفيبر، بس أغلى.'],
+   tip:'لو هتصيد من الصخر، خد سنارة أقوى شوية عشان الخيط مايتقطعش.'},
+  {id:'reel', name:'الماكينة', sub:'اختار مقاس مناسب للصيد', icon:'reel',
+   points:['المقاس 3000 – 4000 مناسب لصيد الشط العادي.','لأسماك كبيرة (هامور، تونة) تحتاج 6000 – 8000.','اتأكد من الفرامل (الدريل) إنها ناعمة.','اغسلها بمية حلوة بعد كل صيد بحري.'],
+   tip:'المية المالحة بتاكل الماكينة. الشطف بمية حلوة بعد كل مرة بيطوّل عمرها سنين.'},
+  {id:'line', name:'الخيط', sub:'أهم حاجة في السنارة', icon:'line',
+   points:['نايلون 0.25 – 0.30 مم لصيد الشط العادي.','بريد (خيط مضفور) أرق وأقوى بس أغلى.','خيط أقل من 0.20 مم للأسماك الصغيرة والريشة.','غيّر الخيط كل موسم أو لو فيه خدوش.'],
+   tip:'الخيط القديم بيكسر في أسوأ وقت. جرّبه بشد بسيط قبل ما تنزل.'},
+  {id:'hooks', name:'السناني (الخطاف)', sub:'مقاسها بيفرق كتير', icon:'hook',
+   points:['مقاس 12 – 16 للأسماك الصغيرة والسردين.','مقاس 6 – 10 للدنيس والبوري.','مقاس 1/0 – 4/0 للأسماك الكبيرة.','السناني المضغوطة أوفى من اللي ليها لحية في الصيد السريع.'],
+   tip:'خد سناني احتياطي في العلبة. بتضيع أسرع من أي حاجة تانية.'},
+  {id:'sinker', name:'الأثقال', sub:'بتخلي الطعم في مكانه', icon:'weight',
+   points:['ثقل ثابت للقاع الرملي والطيني.','ثقل متحرك للتيار القوي.','الخفيف أحسن لو الهوا هادي والماية ضحلة.','لو الثقل بيسحب، انت محتاج تقيل شوية أو تقرب من الشط.'],
+   tip:'لو المية بتسحب الطعم بسرعة، الزيادة في الثقل أنفع من الزيادة في الطعم.'},
+  {id:'lure', name:'الطعم الصناعي', sub:'للأسماك السريعة', icon:'lure',
+   points:['الملعقة المعدنية للكشر والجعفر.','الريشة الصغيرة للسردين والبلم.','الطعم الطافي (بوبير) للأسماك اللي بتاكل على السطح.','اللون الفضي في الشمس، والفاتح في المية العكرة.'],
+   tip:'السرعة هي السر: الكشر والجعفر بيجروا ورا الطعم السريع مش البطيء.'},
+  {id:'bait', name:'الطعم الطبيعي', sub:'إيه اللي تحطه في السنارة', icon:'bait',
+   points:['جمبري: أقوى طعم للدنيس والهامور.','سبيط: ثابت على السنارة وبيتحمل التيار.','دود بحري: ممتاز للقاع الرملي.','سردين: طعم لكل الأسماك الكبيرة تقريبًا.','عجينة: للبلطي والبوري في النيل.'],
+   tip:'الطعم الطازة بيفرق أكتر من أي معدة غالية.'},
+  {id:'kit', name:'شنطة الصياد', sub:'حاجات صغيرة بتنقذ اليوم', icon:'bag',
+   points:['كماشة أو زردية لفك السنارة.','قفاز وسكينة صغيرة.','مقص خيط.','شنطة تبريد للسمك.','منشفة وكاب وشمسية.','كشاف لو هتصيد بالليل.'],
+   tip:'شنطة التبريد مش رفاهية: السمك اللي بيتشال في الشمس بيبوظ في ساعات.'}
+];
+
+</script>
+<script>
+/* عجائب البحر — منطق التطبيق */
+'use strict';
+
+const OWNER_WA = '201020037318'; // رقم واتساب استقبال الصور والمحلات
+const VERSION = '1.0';
+const LS = { city: 'agaeb.city', fav: 'agaeb.fav' };
+
+const S = { city: null, view: 'home', fish: null, recipe: null, query: '', filter: 'all', wx: null, marine: null, pray: null, offset: 7200, err: null, ready: false, prev: 'home' };
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const num = (n, d = 0) => {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  const v = Number(n).toFixed(d);
+  return d > 0 ? v.replace(/\.0+$/, '') : String(Math.round(n));
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cityNow = () => new Date(Date.now() + S.offset * 1000);
+const pad = n => String(n).padStart(2, '0');
+const hhmm = d => pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+const parseLocal = iso => {
+  const [dt, tm] = iso.split('T');
+  const [y, mo, da] = dt.split('-').map(Number);
+  const [h, mi] = tm.split(':').map(Number);
+  return new Date(Date.UTC(y, mo - 1, da, h, mi));
+};
+const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
+const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const HAB = { med: { ar: 'البحر المتوسط', cls: 'sea' }, red: { ar: 'البحر الأحمر', cls: 'red' }, nile: { ar: 'نهر النيل', cls: 'nile' } };
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function favs() { try { return JSON.parse(store(LS.fav) || '[]'); } catch (e) { return []; } }
+function toggleFav(id) {
+  const f = favs(); const i = f.indexOf(id);
+  if (i < 0) f.push(id); else f.splice(i, 1);
+  store(LS.fav, JSON.stringify(f)); return f;
+}
+
+/* ---------- icons ---------- */
+const I = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 18a4 4 0 0 1 .4-8A5.5 5.5 0 0 1 18 11.2A3.4 3.4 0 0 1 17.6 18H7z"/></svg>',
+  pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-5z"/><path d="M4 10 3 7M20 10l1-3M9 6V4M15 6V4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/></svg>',
+  fish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12c3-4.6 6.6-6.4 10-6.4 3 0 5.6 1.3 8 4.2-2.4 2.9-5 4.4-8 4.4-3.4 0-7-1.8-10-2.2z"/><path d="M21 12c-.4 1.9-.2 3.3.6 4.6-1.9-.2-3.4-.9-4.6-2"/><circle cx="8" cy="11" r="1"/></svg>',
+  rod: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20 18 4"/><path d="M18 4v8"/><path d="M18 12a3 3 0 1 1-3 3"/><circle cx="5" cy="19" r="1.4"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>',
+  place: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
+  heartOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm0 1.9a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-3 .8.8-2.9-.2-.4A8 8 0 0 1 12 3.9zm-3.2 4c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2 .8 2.4.7 2.9.6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3-1.5-.7c-.2 0-.4-.1-.5.1l-.6.8c-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.3z"/></svg>',
+  wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M3 12h13a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
+  wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/><path d="M2 15c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3.5S6.5 9.2 6.5 13.2A5.5 5.5 0 0 0 17.5 13.2C17.5 9.2 12 3.5 12 3.5z"/></svg>',
+  thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/></svg>'
+};
+
+function wxIcon(code, cls) {
+  const c = Number(code);
+  let name = 'cloud';
+  if (c === 0) name = 'sun';
+  else if (c <= 2) name = 'sun';
+  else if (c <= 48) name = 'cloud';
+  else if (c <= 67 || (c >= 80 && c <= 82)) name = 'drop';
+  else if (c >= 95) name = 'wind';
+  return '<span class="' + (cls || '') + '">' + (I[name] || I.cloud) + '</span>';
+}
+function wxText(code) {
+  const c = Number(code);
+  if (c === 0) return 'صافي';
+  if (c === 1) return 'صافي إلى حد ما';
+  if (c === 2) return 'غيوم خفيفة';
+  if (c === 3) return 'غيوم';
+  if (c <= 48) return 'شبورة';
+  if (c <= 57) return 'رذاذ';
+  if (c <= 67) return 'مطر';
+  if (c <= 77) return 'ثلج';
+  if (c <= 82) return 'زخات مطر';
+  if (c <= 86) return 'زخات قوية';
+  return 'عواصف رعدية';
+}
+const dirAr = d => {
+  const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+  return dirs[Math.round(((Number(d) || 0) % 360) / 45) % 8];
+};
+
+/* ---------- fish illustrations ---------- */
+const SHAPES = {
+  bream: { rx: 50, ry: 33, tail: 'fan', dorsal: 0.55 },
+  long: { rx: 60, ry: 23, tail: 'fork', dorsal: 0.5 },
+  grouper: { rx: 52, ry: 32, tail: 'fan', dorsal: 0.45 },
+  flat: { rx: 56, ry: 26, tail: 'fan', dorsal: 0.35 },
+  small: { rx: 58, ry: 17, tail: 'fork', dorsal: 0.45 },
+  tuna: { rx: 58, ry: 26, tail: 'crescent', dorsal: 0.4 },
+  trevally: { rx: 52, ry: 30, tail: 'fork', dorsal: 0.5 },
+  gurnard: { rx: 54, ry: 24, tail: 'fan', dorsal: 0.6 }
+};
+
+function fishArt(f, extraCls) {
+  const a = f.art || {}, sh = SHAPES[a.shape] || SHAPES.bream;
+  const uid = 'a' + f.id, cx = 92, cy = 60, rx = sh.rx, ry = sh.ry;
+  const c1 = a.c1 || '#8fa9b8', c2 = a.c2 || '#e8f1f5', fin = a.fin || '#5a7a8c';
+  const shape = a.shape;
+  if (['crab', 'shrimp', 'squid', 'octopus'].indexOf(shape) >= 0) return seaArt(shape, c1, c2, fin, uid, extraCls);
+  let tail = '';
+  const tx = cx + rx - 6;
+  if (sh.tail === 'fan') tail = '<path d="M' + tx + ' ' + cy + ' L' + (tx + 34) + ' ' + (cy - ry * 0.95) + ' L' + (tx + 30) + ' ' + cy + ' L' + (tx + 34) + ' ' + (cy + ry * 0.95) + ' Z" fill="' + fin + '"/>';
+  if (sh.tail === 'fork') tail = '<path d="M' + tx + ' ' + cy + ' L' + (tx + 36) + ' ' + (cy - ry * 1.05) + ' L' + (tx + 24) + ' ' + cy + ' L' + (tx + 36) + ' ' + (cy + ry * 1.05) + ' Z" fill="' + fin + '"/>';
+  if (sh.tail === 'crescent') tail = '<path d="M' + tx + ' ' + cy + ' C' + (tx + 26) + ' ' + (cy - ry) + ' ' + (tx + 40) + ' ' + (cy - ry * 0.8) + ' ' + (tx + 40) + ' ' + (cy - ry * 0.9) + ' C' + (tx + 30) + ' ' + (cy - ry * 0.2) + ' ' + (tx + 30) + ' ' + (cy + ry * 0.2) + ' ' + (tx + 40) + ' ' + (cy + ry * 0.9) + ' C' + (tx + 40) + ' ' + (cy + ry * 0.8) + ' ' + (tx + 26) + ' ' + (cy + ry) + ' ' + tx + ' ' + cy + ' Z" fill="' + fin + '"/>';
+  const dorsal = '<path d="M' + (cx - rx * 0.55) + ' ' + (cy - ry + 5) + ' Q' + cx + ' ' + (cy - ry - ry * sh.dorsal * 1.6) + ' ' + (cx + rx * 0.55) + ' ' + (cy - ry + 5) + ' Z" fill="' + fin + '" opacity=".9"/>';
+  const anal = '<path d="M' + (cx - rx * 0.3) + ' ' + (cy + ry - 5) + ' Q' + (cx + rx * 0.1) + ' ' + (cy + ry + ry * 0.45) + ' ' + (cx + rx * 0.45) + ' ' + (cy + ry - 5) + ' Z" fill="' + fin + '" opacity=".8"/>';
+  const pect = '<path d="M' + (cx - 6) + ' ' + (cy + 4) + ' q14 12 2 20 q-10 -6 -2 -20 z" fill="' + fin + '" opacity=".55"/>';
+  let pat = '';
+  if (a.pattern === 'spots') {
+    let dots = '';
+    for (let i = 0; i < 14; i++) {
+      const ang = i * 2.4, r = 0.25 + (i % 4) * 0.18;
+      const px = cx - rx * 0.6 + ((i * 37) % Math.round(rx * 1.25));
+      const py = cy - ry * 0.6 + ((i * 23) % Math.round(ry * 1.2));
+      dots += '<circle cx="' + px + '" cy="' + py + '" r="' + (2 + (i % 3)) + '" fill="' + fin + '" opacity=".5"/>';
+    }
+    pat = dots;
+  } else if (a.pattern === 'stripes') {
+    let ln = '';
+    for (let i = -3; i <= 3; i++) ln += '<line x1="' + (cx + i * 15) + '" y1="' + (cy - ry) + '" x2="' + (cx + i * 15 - 4) + '" y2="' + (cy + ry) + '" stroke="' + fin + '" stroke-width="3" opacity=".35"/>';
+    pat = ln;
+  } else if (a.pattern === 'bands') {
+    let ln = '';
+    for (let i = -1; i <= 1; i++) ln += '<rect x="' + (cx - rx) + '" y="' + (cy + i * ry * 0.55 - 3) + '" width="' + rx * 2 + '" height="5" fill="' + fin + '" opacity=".3"/>';
+    pat = ln;
+  }
+  const eyeX = cx - rx + 17, eyeY = cy - ry * 0.22;
+  const gill = '<path d="M' + (cx - rx + 26) + ' ' + (cy - ry * 0.62) + ' q-8 ' + ry * 0.6 + ' 0 ' + ry * 1.2 + '" stroke="' + fin + '" stroke-width="2" fill="none" opacity=".45"/>';
+  const mouth = '<path d="M' + (cx - rx + 2) + ' ' + (cy + ry * 0.18) + ' q7 4 13 1" stroke="' + fin + '" stroke-width="2" fill="none" opacity=".7"/>';
+  return '<svg class="' + (extraCls || '') + '" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="g' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
+    '<clipPath id="c' + uid + '"><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"/></clipPath></defs>' +
+    tail + dorsal + anal +
+    '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#g' + uid + ')"/>' +
+    '<g clip-path="url(#c' + uid + ')">' + pat + '</g>' + pect + gill + mouth +
+    '<circle cx="' + eyeX + '" cy="' + eyeY + '" r="5.4" fill="#fff"/><circle cx="' + (eyeX - 0.6) + '" cy="' + eyeY + '" r="2.7" fill="#12242e"/>' +
+    '</svg>';
+}
+
+function seaArt(kind, c1, c2, fin, uid, cls) {
+  let body = '';
+  if (kind === 'crab') {
+    body = '<ellipse cx="100" cy="64" rx="42" ry="28" fill="' + c1 + '"/>' +
+      '<path d="M58 56 L30 40 M58 72 L30 88 M142 56 L170 40 M142 72 L170 88" stroke="' + fin + '" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+      '<path d="M70 92 L58 108 M86 96 L80 112 M114 96 L120 112 M130 92 L142 108" stroke="' + fin + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="86" cy="48" r="5" fill="#fff"/><circle cx="114" cy="48" r="5" fill="#fff"/><circle cx="86" cy="48" r="2.4" fill="#12242e"/><circle cx="114" cy="48" r="2.4" fill="#12242e"/>';
+  } else if (kind === 'shrimp') {
+    body = '<path d="M150 34 C110 34 78 48 66 66 C56 82 64 96 84 98 C104 100 118 88 126 74" stroke="' + c1 + '" stroke-width="20" fill="none" stroke-linecap="round"/>' +
+      '<path d="M150 34 L176 20 M150 40 L178 34 M150 30 L172 12" stroke="' + fin + '" stroke-width="3"/>' +
+      '<path d="M74 96 L58 104 M78 100 L66 112 M86 102 L78 114" stroke="' + fin + '" stroke-width="3"/>' +
+      '<circle cx="70" cy="60" r="4.4" fill="#fff"/><circle cx="70" cy="60" r="2" fill="#12242e"/>';
+  } else if (kind === 'squid') {
+    body = '<path d="M100 16 C84 40 82 62 86 80 L114 80 C118 62 116 40 100 16 Z" fill="' + c1 + '"/>' +
+      '<path d="M86 78 L60 108 M92 80 L78 112 M108 80 L122 112 M114 78 L140 108" stroke="' + fin + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="92" cy="60" r="3.4" fill="#fff"/><circle cx="108" cy="60" r="3.4" fill="#fff"/>' +
+      '<circle cx="92" cy="60" r="1.6" fill="#12242e"/><circle cx="108" cy="60" r="1.6" fill="#12242e"/>';
+  } else {
+    body = '<ellipse cx="100" cy="46" rx="30" ry="26" fill="' + c1 + '"/>' +
+      '<path d="M78 62 C60 80 56 96 64 106 M92 68 C84 88 88 100 96 110 M108 68 C116 88 112 100 104 110 M122 62 C140 80 144 96 136 106" stroke="' + c1 + '" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="90" cy="42" r="5" fill="#fff"/><circle cx="110" cy="42" r="5" fill="#fff"/><circle cx="90" cy="42" r="2.3" fill="#12242e"/><circle cx="110" cy="42" r="2.3" fill="#12242e"/>';
+  }
+  return '<svg class="' + (cls || '') + '" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+}
+
+/* ---------- data loading ---------- */
+async function getJSON(url) {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function loadCity(id) {
+  const c = cityOf(id);
+  S.city = c; S.ready = false; S.err = null; S.wx = null; S.marine = null; S.pray = null;
+  store(LS.city, c.id);
+  render();
+  const base = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon +
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl' +
+    '&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation_probability' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=7';
+  const now = cityNow();
+  const dd = pad(now.getUTCDate()) + '-' + pad(now.getUTCMonth() + 1) + '-' + now.getUTCFullYear();
+  const tasks = [getJSON(base), getJSON('https://api.aladhan.com/v1/timings/' + dd + '?latitude=' + c.lat + '&longitude=' + c.lon + '&method=5')];
+  if (c.sea !== 'nile') tasks.push(getJSON('https://marine-api.open-meteo.com/v1/marine?latitude=' + c.lat + '&longitude=' + c.lon +
+    '&current=wave_height,wave_direction,wave_period,sea_surface_temperature&hourly=wave_height,wave_period&timezone=auto&forecast_days=3'));
+  const res = await Promise.allSettled(tasks);
+  if (res[0].status === 'fulfilled') { S.wx = res[0].value; S.offset = S.wx.utc_offset_seconds || 7200; }
+  else S.err = 'مش قادر أجيب الطقس دلوقتي. اتأكد من النت وجرب تاني.';
+  if (res[1] && res[1].status === 'fulfilled') S.pray = res[1].value.data;
+  if (res[2] && res[2].status === 'fulfilled') S.marine = res[2].value;
+  S.ready = true;
+  render();
+}
+
+/* ---------- fishing score ---------- */
+function hourlyIndex() {
+  const w = S.wx; if (!w) return [];
+  const h = w.hourly, m = S.marine && S.marine.hourly ? S.marine.hourly : null;
+  const waveMap = {};
+  if (m && m.time) m.time.forEach((t, i) => { waveMap[t] = m.wave_height ? m.wave_height[i] : null; });
+  const sun = w.daily || {};
+  const rise = (sun.sunrise || []).map(parseLocal), set = (sun.sunset || []).map(parseLocal);
+  const now = cityNow();
+  const out = [];
+  for (let i = 0; i < h.time.length; i++) {
+    const t = parseLocal(h.time[i]);
+    if (t.getTime() < now.getTime() - 3600000) continue;
+    if (t.getTime() > now.getTime() + 30 * 3600000) break;
+    const wind = h.wind_speed_10m[i], gust = h.wind_gusts_10m[i], cloud = h.cloud_cover[i];
+    const rain = h.precipitation_probability ? h.precipitation_probability[i] : 0;
+    const wave = waveMap[h.time[i]];
+    let sc = 0;
+    if (wind <= 8) sc += 30; else if (wind <= 15) sc += 23; else if (wind <= 22) sc += 13; else if (wind <= 30) sc += 5;
+    if (gust != null) { if (gust <= 14) sc += 10; else if (gust <= 22) sc += 6; else if (gust > 35) sc -= 8; }
+    if (wave != null) { if (wave <= 0.4) sc += 24; else if (wave <= 0.8) sc += 17; else if (wave <= 1.3) sc += 8; else sc -= 6; }
+    if (cloud >= 20 && cloud <= 70) sc += 7;
+    if (rain >= 60) sc -= 10;
+    let near = 99;
+    rise.concat(set).forEach(sd => { const d = Math.abs(sd.getTime() - t.getTime()) / 3600000; if (d < near) near = d; });
+    if (near <= 1) sc += 26; else if (near <= 2) sc += 13; else if (near <= 3) sc += 5;
+    out.push({ t, wind, gust, wave, cloud, rain, score: Math.max(0, Math.min(100, Math.round(sc))) });
+  }
+  return out;
+}
+
+function windows(hrs) {
+  const cand = hrs.filter(h => h.score >= 58);
+  const groups = []; let cur = [];
+  cand.forEach(h => {
+    if (cur.length && h.t.getTime() - cur[cur.length - 1].t.getTime() > 3600000 * 1.5) { groups.push(cur); cur = []; }
+    cur.push(h);
+  });
+  if (cur.length) groups.push(cur);
+  const out = [];
+  groups.forEach(arr => {
+    const span = Math.min(3, arr.length);
+    let best = null;
+    for (let i = 0; i + span <= arr.length; i++) {
+      const sl = arr.slice(i, i + span);
+      const avg = sl.reduce((x, y) => x + y.score, 0) / sl.length;
+      if (!best || avg > best.avg) best = { avg: avg, sl: sl };
+    }
+    if (!best) return;
+    const score = Math.round(best.avg);
+    if (score < 62) return;
+    out.push({ start: best.sl[0].t, end: new Date(best.sl[best.sl.length - 1].t.getTime() + 3600000), hours: best.sl.length, score: score });
+  });
+  return out;
+}
+
+function bestNow() {
+  const hrs = hourlyIndex(); if (!hrs.length) return null;
+  const now = cityNow().getTime();
+  const ws = windows(hrs);
+  const live = ws.find(w => w.start.getTime() <= now && now < w.end.getTime());
+  if (live) return { live: true, w: live, secs: Math.round((live.end.getTime() - now) / 1000) };
+  const next = ws.find(w => w.start.getTime() > now);
+  if (next) return { live: false, w: next, secs: Math.round((next.start.getTime() - now) / 1000) };
+  const top = hrs.slice().sort((a, b) => b.score - a.score)[0];
+  return { live: false, w: { start: top.t, end: new Date(top.t.getTime() + 3600000), score: top.score }, secs: Math.round((top.t.getTime() - now) / 1000), weak: true };
+}
+
+/* ---------- shared bits ---------- */
+function pageHead(title, backTo) {
+  return '<div class="page-head"><button class="back" data-nav="' + (backTo || 'home') + '" aria-label="رجوع">' + I.back + '</button><h1>' + esc(title) + '</h1></div>';
+}
+function tabbar() {
+  const t = [['home', 'الرئيسية', I.home], ['weather', 'الطقس', I.cloud], ['recipes', 'الوصفات', I.pot], ['account', 'حسابي', I.user]];
+  return '<nav class="tabbar"><div class="tabbar-inner">' + t.map(x =>
+    '<button class="tab ' + (S.view === x[0] || (S.view === 'fish' || S.view === 'gear' || S.view === 'spots' || S.view === 'times') && x[0] === 'home' ? 'active' : '') + '" data-nav="' + x[0] + '">' + x[2] + '<span>' + x[1] + '</span></button>').join('') + '</div></nav>';
+}
+function fmtCountdown(secs) {
+  if (secs <= 0) return '00:00:00';
+  const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = Math.floor(secs % 60);
+  return pad(h) + ':' + pad(m) + ':' + pad(s);
+}
+function scoreChips(hr) {
+  const out = [];
+  out.push('<span class="chip ' + (hr.wind <= 15 ? 'good' : hr.wind <= 22 ? 'mid' : '') + '">ريح ' + num(hr.wind) + ' كم/س</span>');
+  if (hr.wave != null) out.push('<span class="chip ' + (hr.wave <= 0.8 ? 'good' : hr.wave <= 1.3 ? 'mid' : '') + '">موج ' + num(hr.wave, 1) + ' م</span>');
+  return out.join('');
+}
+function prayerRow() {
+  if (!S.pray || !S.pray.timings) return '';
+  const t = S.pray.timings;
+  const list = [['الفجر', t.Fajr], ['الشروق', t.Sunrise], ['الظهر', t.Dhuhr], ['العصر', t.Asr], ['المغرب', t.Maghrib], ['العشاء', t.Isha]];
+  const now = cityNow(), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  let nextIdx = list.findIndex(x => { const p = x[1].split(':').map(Number); return p[0] * 60 + p[1] > mins; });
+  if (nextIdx < 0) nextIdx = 0;
+  return '<div class="prayers">' + list.map((x, i) =>
+    '<div class="prayer ' + (i === nextIdx ? 'next' : '') + '"><div class="prayer-name">' + x[0] + '</div><div class="prayer-time">' + esc(x[1]) + '</div></div>').join('') + '</div>';
+}
+
+/* ---------- home ---------- */
+function viewHome() {
+  const c = S.city || CITIES[0];
+  const cur = S.wx && S.wx.current;
+  const bn = bestNow();
+  const hrs = hourlyIndex();
+  const allW = windows(hrs);
+  const bestW = bn && bn.w ? bn.w.start.getTime() : -1;
+  const ws = allW.filter(w => w.start.getTime() !== bestW).slice(0, 2);
+  const tiles = [
+    ['times', 'مواعيد الصيد', 'أحسن ساعات النهاردة وبكرة', I.clock],
+    ['fish', 'أنواع السمك', FISH.length + ' سمكة بالموسم والطعم', I.fish],
+    ['gear', 'أدوات الصيد', 'السنارة والخيط والطعم', I.rod],
+    ['spots', 'أفضل الأماكن', 'أماكن الصيد القريبة منك', I.place]
+  ];
+  let hero = '<div class="hero"><div class="hero-top">' +
+    '<div class="brand"><span class="brand-mark">' + I.fish + '</span><span class="brand-text">عجائب البحر</span></div>' +
+    '<button class="city-btn" data-city="1">' + I.pin + '<span>' + esc(c.name) + '</span>' + I.chev + '</button></div>';
+  if (cur) {
+    hero += '<div class="now"><div><div class="now-temp">' + num(cur.temperature_2m) + '<sup>°</sup></div></div>' +
+      '<div class="now-side"><div class="now-cond">' + wxText(cur.weather_code) + '</div>' +
+      '<div>' + esc(c.seaName) + '</div>' +
+      '<div>ريح ' + dirAr(cur.wind_direction_10m) + ' ' + num(cur.wind_speed_10m) + ' كم/س</div></div>' +
+      '<span class="now-icon">' + wxIcon(cur.weather_code) + '</span></div>';
+  } else {
+    hero += '<div class="now"><div class="now-temp skel">00</div><div class="now-side"><div class="now-cond">' + (S.err ? 'الطقس مش متاح' : 'بيحمّل…') + '</div><div>' + esc(c.seaName) + '</div></div></div>';
+  }
+  hero += prayerRow() + '</div>';
+
+  let best = '';
+  if (bn) {
+    const w = bn.w;
+    best = '<div class="best"><div class="best-head"><span class="best-label">' + (bn.live ? 'أحسن وقت للصيد — دلوقتي' : 'أحسن وقت للصيد — بعد') + '</span>' +
+      '<span class="best-badge ' + (w.score >= 75 ? '' : 'warn') + '">' + num(w.score) + '% مناسب</span></div>' +
+      '<div class="best-main"><div class="best-count" data-count="' + bn.secs + '">' + fmtCountdown(bn.secs) + '</div>' +
+      '<div class="best-window">' + (bn.live ? 'لحد ' + hhmm(w.end) : 'من ' + hhmm(w.start) + ' إلى ' + hhmm(w.end)) + '</div></div>' +
+      '<div class="chips">' + scoreChips(hrs.find(h => h.t.getTime() === w.start.getTime()) || hrs[0] || { wind: 0 }) + '<span class="chip">حسب الريح والموج والشروق والغروب</span></div></div>';
+  } else if (S.ready) {
+    best = '<div class="best"><div class="best-head"><span class="best-label">أحسن وقت للصيد</span></div><p style="font-size:12.5px;color:#5d7480;margin-top:8px;line-height:1.7">الريح عالية في الفترة الجاية. تابع صفحة مواعيد الصيد.</p></div>';
+  }
+
+  let winList = '';
+  if (ws.length) {
+    winList = '<div class="section-head"><h2>أوقات الصيد الجاية</h2><button class="link-btn" data-nav="times">كل المواعيد</button></div>' +
+      '<div class="list-card">' + ws.map(w => '<div class="win-row"><div class="win-time">' + hhmm(w.start) + ' – ' + hhmm(w.end) + '</div>' +
+        '<div class="win-bar"><div class="win-fill" style="width:' + w.score + '%"></div></div>' +
+        '<div class="win-score">' + w.score + '%</div></div>').join('') + '</div>';
+  }
+
+  return hero + best + '<div class="wrap"><div class="grid" style="margin-top:18px">' + tiles.map(t =>
+    '<button class="tile" data-nav="' + t[0] + '"><span class="tile-ico">' + t[3] + '</span><span class="tile-title">' + t[1] + '</span><span class="tile-sub">' + t[2] + '</span></button>').join('') + '</div>' +
+    winList + '</div>' + '<div class="about"><p>بيانات الطقس والموج من Open-Meteo، ومواقيت الصلاة من Aladhan. الأوقات بتوقيت ' + esc(c.name) + '.</p></div>';
+}
+
+/* ---------- times ---------- */
+function viewTimes() {
+  const hrs = hourlyIndex(), ws = windows(hrs);
+  const today = cityNow().getUTCDate();
+  const rows = hrs.slice(0, 26).map(h =>
+    '<div class="win-row"><div class="win-time">' + hhmm(h.t) + '</div>' +
+    '<div class="win-bar"><div class="win-fill" style="width:' + h.score + '%"></div></div>' +
+    '<div class="win-score">' + h.score + '</div></div>').join('');
+  return pageHead('مواعيد الصيد', 'home') +
+    '<div class="wrap">' +
+    (ws.length ? '<div class="list-card" style="margin-top:14px">' + ws.map(w =>
+      '<div class="row"><div class="row-main"><div class="row-title">' + hhmm(w.start) + ' – ' + hhmm(w.end) + '</div>' +
+      '<div class="row-sub">' + (w.start.getUTCDate() === today ? 'النهاردة' : 'بكرة') + ' · ' + w.hours + ' ساعات</div></div>' +
+      '<div class="row-val">' + w.score + '%</div></div>').join('') + '</div>'
+      : '<div class="empty">مفيش ساعات مناسبة في الفترة الجاية. شوف الطقس قبل ما تنزل.</div>') +
+    '<div class="section-head"><h2>ساعة بساعة</h2></div>' +
+    '<div class="list-card">' + (rows || '<div class="empty">البيانات مش متاحة دلوقتي.</div>') + '</div>' +
+    '<div class="note">التقييم بيجمع الريح والهبات وارتفاع الموج والسحاب، وبيزوّد الدرجة في ساعات الشروق والغروب لأن الأسماك بتاكل فيها أكتر. الرقم تقديري، مش ضمان.</div>' +
+    '</div>';
+}
+
+/* ---------- weather ---------- */
+function viewWeather() {
+  const c = S.city || CITIES[0], cur = S.wx && S.wx.current, m = S.marine && S.marine.current, h = S.wx && S.wx.hourly, d = S.wx && S.wx.daily;
+  if (!cur) return pageHead('الطقس', 'home') + '<div class="empty">' + (S.err || 'بيحمّل…') + '</div>';
+  const nowIdx = h.time.findIndex(t => parseLocal(t).getTime() >= cityNow().getTime() - 1800000);
+  const next12 = h.time.slice(nowIdx, nowIdx + 12).map((t, i) => {
+    const i2 = nowIdx + i;
+    return '<div class="hour"><div class="hour-t">' + hhmm(parseLocal(t)) + '</div>' +
+      '<div class="hour-ico">' + wxIcon(h.weather_code[i2]) + '</div>' +
+      '<div class="hour-deg">' + num(h.temperature_2m[i2]) + '°</div>' +
+      '<div class="hour-wind">' + num(h.wind_speed_10m[i2]) + ' كم/س</div></div>';
+  }).join('');
+  const cells = [
+    ['إحساس الحرارة', num(cur.apparent_temperature) + '°', ''],
+    ['الرطوبة', num(cur.relative_humidity_2m) + '%', ''],
+    ['الريح', num(cur.wind_speed_10m) + ' كم/س', dirAr(cur.wind_direction_10m)],
+    ['هبات الريح', num(cur.wind_gusts_10m) + ' كم/س', ''],
+    ['الضغط الجوي', '<span style="direction:ltr;display:inline-block">' + num(cur.pressure_msl) + ' hPa</span>', ''],
+    ['السحاب', num(cur.cloud_cover) + '%', '']
+  ];
+  if (m) {
+    cells.push(['ارتفاع الموج', num(m.wave_height, 1) + ' م', dirAr(m.wave_direction)]);
+    cells.push(['مدة الموج', num(m.wave_period, 1) + ' ثانية', '']);
+    if (m.sea_surface_temperature != null) cells.push(['حرارة المية', num(m.sea_surface_temperature) + '°', '']);
+  }
+  const sunRow = d && d.sunrise ? '<div class="list-card"><div class="row"><div class="row-main"><div class="row-title">الشروق</div></div><div class="row-val">' + hhmm(parseLocal(d.sunrise[0])) + '</div></div>' +
+    '<div class="row"><div class="row-main"><div class="row-title">الغروب</div></div><div class="row-val">' + hhmm(parseLocal(d.sunset[0])) + '</div></div></div>' : '';
+  const days = d ? d.time.slice(0, 7).map((t, i) => {
+    const dt = parseLocal(t + 'T12:00');
+    return '<div class="day"><div class="day-name">' + (i === 0 ? 'النهاردة' : dayNames[dt.getUTCDay()]) + '</div>' +
+      '<span class="day-ico">' + wxIcon(d.weather_code[i]) + '</span>' +
+      '<div class="day-deg">' + num(d.temperature_2m_max[i]) + '° <span>' + num(d.temperature_2m_min[i]) + '°</span></div></div>';
+  }).join('') : '';
+  return pageHead('الطقس — ' + c.name, 'home') +
+    '<div class="hero hero-weather"><div class="hero-top"><div class="brand"><span class="brand-text">' + esc(c.seaName) + '</span></div>' +
+    '<button class="city-btn" data-city="1">' + I.pin + '<span>' + esc(c.name) + '</span>' + I.chev + '</button></div>' +
+    '<div class="now"><div><div class="now-temp">' + num(cur.temperature_2m) + '<sup>°</sup></div></div>' +
+    '<div class="now-side"><div class="now-cond">' + wxText(cur.weather_code) + '</div><div>ريح ' + dirAr(cur.wind_direction_10m) + '</div><div>' + num(cur.wind_speed_10m) + ' كم/س</div></div>' +
+    '<span class="now-icon">' + wxIcon(cur.weather_code) + '</span></div></div>' +
+    '<div class="wgrid">' + cells.map(x => '<div class="wcell"><div class="wcell-k">' + x[0] + '</div><div class="wcell-v">' + x[1] + (x[2] ? ' <small>' + x[2] + '</small>' : '') + '</div></div>').join('') + '</div>' +
+    '<div class="section-head" style="padding:0 14px"><h2>الساعات الجاية</h2></div><div class="hours">' + next12 + '</div>' +
+    '<div class="section-head" style="padding:0 14px"><h2>الشمس</h2></div>' + sunRow +
+    '<div class="section-head" style="padding:0 14px"><h2>7 أيام</h2></div><div class="days">' + days + '</div>' +
+    '<div class="about"><p>الطقس بيتحدث لوحده كل ما تفتح الصفحة أو تغيّر المدينة.</p></div>';
+}
+
+/* ---------- fish ---------- */
+function filteredFish() {
+  const q = S.query.trim();
+  return FISH.filter(f => {
+    if (S.filter !== 'all' && f.hab !== S.filter) return false;
+    if (!q) return true;
+    const blob = (f.ar + ' ' + f.en + ' ' + f.sci + ' ' + f.bait + ' ' + f.where).toLowerCase();
+    return blob.indexOf(q.toLowerCase()) >= 0;
+  });
+}
+function viewFish() {
+  const list = filteredFish();
+  const filters = [['all', 'الكل'], ['med', 'البحر المتوسط'], ['red', 'البحر الأحمر'], ['nile', 'نهر النيل']];
+  return pageHead('أنواع السمك', 'home') +
+    '<div class="search-wrap"><div class="search">' + I.search + '<input id="q" type="search" placeholder="دوّر على سمكة…" value="' + esc(S.query) + '"></div></div>' +
+    '<div class="filters">' + filters.map(f => '<button class="pill ' + (S.filter === f[0] ? 'active' : '') + '" data-filter="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>' +
+    '<div class="fish-grid">' + (list.length ? list.map(f =>
+      '<button class="fish-card" data-fish="' + f.id + '"><div class="fish-thumb">' + fishArt(f) + '</div>' +
+      '<div class="fish-body"><div class="fish-name">' + esc(f.ar) + '</div>' +
+      '<div class="fish-meta">' + esc(f.en) + '</div>' +
+      '<span class="tag ' + HAB[f.hab].cls + '">' + HAB[f.hab].ar + '</span></div></button>').join('')
+      : '<div class="empty" style="grid-column:1/-1">مفيش سمكة بالاسم ده. جرب اسم تاني أو غيّر الفلتر.</div>') + '</div>' +
+    '<div class="about"><p>' + FISH.length + ' نوع في الفهرس. الفهرس بيتوسّع مع كل تحديث، ولو فيه سمكة ناقصة ابعت اسمها على واتساب.</p></div>';
+}
+
+function viewFishDetail() {
+  const f = FISH.find(x => x.id === S.fish);
+  if (!f) return pageHead('أنواع السمك', 'fish') + '<div class="empty">السمكة مش موجودة.</div>';
+  const isFav = favs().indexOf(f.id) >= 0;
+  const months = monthNames.map((m, i) => '<div class="month ' + (f.months.indexOf(i) >= 0 ? 'on' : '') + '">' + (i + 1) + '</div>').join('');
+  const spots = SPOTS.filter(s => s.fish.indexOf(f.ar) >= 0 || s.fish.some(x => f.ar.indexOf(x) >= 0));
+  return '<div class="page-head"><button class="back" data-nav="fish" aria-label="رجوع">' + I.back + '</button><h1>' + esc(f.ar) + '</h1>' +
+    '<button class="head-act" data-fav="' + f.id + '" aria-label="مفضلة" style="color:' + (isFav ? '#ffd27a' : '#fff') + '">' + (isFav ? I.heartOn : I.heart) + '</button></div>' +
+    '<div class="detail-hero">' + fishArt(f) + '</div>' +
+    '<div class="detail-body"><div class="detail-title">' + esc(f.ar) + '</div>' +
+    '<div class="detail-sci">' + esc(f.sci) + '</div>' +
+    '<div class="facts">' +
+    '<div class="fact"><div class="fact-k">البيئة</div><div class="fact-v">' + HAB[f.hab].ar + '</div></div>' +
+    '<div class="fact"><div class="fact-k">الحجم المعتاد</div><div class="fact-v">' + esc(f.size) + '</div></div>' +
+    '<div class="fact"><div class="fact-k">الطعم</div><div class="fact-v">' + esc(f.bait) + '</div></div>' +
+    '<div class="fact"><div class="fact-k">العمق</div><div class="fact-v">' + esc(f.depth) + '</div></div>' +
+    '</div>' +
+    '<div class="block"><h3>أفضل الشهور</h3><div class="months">' + months + '</div>' +
+    '<p style="margin-top:8px;font-size:12px;color:#5d7480">' + f.months.map(m => monthNames[m]).join(' · ') + '</p></div>' +
+    '<div class="block"><h3>بتلاقيها فين</h3><p>' + esc(f.where) + '</p></div>' +
+    '<div class="block"><h3>ملاحظة</h3><p>' + esc(f.note) + '</p></div>' +
+    (spots.length ? '<div class="block"><h3>أماكن بتتصاد منها</h3><div class="ing">' + spots.map(s => '<span>' + esc(s.name) + '</span>').join('') + '</div></div>' : '') +
+    '</div>';
+}
+
+/* ---------- recipes ---------- */
+const RART = { flame: '#c2410c', oven: '#8a4b12', pot: '#a16207', pan: '#9a3412', jar: '#7c4a1e' };
+function viewRecipes() {
+  return pageHead('وصفات السمك', 'home') +
+    '<div class="wrap" style="padding-top:12px">' + RECIPES.map(r =>
+      '<button class="recipe-card" data-recipe="' + r.id + '"><div class="recipe-art">' + I.pot + '</div>' +
+      '<div class="recipe-info"><div class="recipe-title">' + esc(r.title) + '</div>' +
+      '<div class="recipe-sub">' + esc(r.sub) + '</div>' +
+      '<div class="recipe-meta"><span>' + esc(r.time) + '</span><span>' + esc(r.serves) + '</span></div></div></button>').join('') + '</div>';
+}
+function viewRecipeDetail() {
+  const r = RECIPES.find(x => x.id === S.recipe);
+  if (!r) return pageHead('الوصفات', 'recipes') + '<div class="empty">الوصفة مش موجودة.</div>';
+  return pageHead(r.title, 'recipes') +
+    '<div class="wrap" style="padding-top:14px">' +
+    '<div class="recipe-card"><div class="recipe-art">' + I.pot + '</div><div class="recipe-info"><div class="recipe-title">' + esc(r.sub) + '</div>' +
+    '<div class="recipe-meta"><span>' + esc(r.time) + '</span><span>' + esc(r.serves) + '</span></div></div></div>' +
+    '<div class="block"><h3>المقادير</h3><div class="ing">' + r.ing.map(i => '<span>' + esc(i) + '</span>').join('') + '</div></div>' +
+    '<div class="block"><h3>الخطوات</h3><ol class="steps">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></div>' +
+    (r.note ? '<div class="note">' + esc(r.note) + '</div>' : '') + '</div>';
+}
+
+/* ---------- gear ---------- */
+function viewGear() {
+  return pageHead('أدوات الصيد', 'home') +
+    '<div class="wrap" style="padding-top:14px">' + GEAR.map(g =>
+      '<div class="spot"><div class="spot-top"><span class="tile-ico" style="width:32px;height:32px;border-radius:10px">' + I.gear + '</span>' +
+      '<div style="flex:1"><div class="spot-name">' + esc(g.name) + '</div><div class="spot-city">' + esc(g.sub) + '</div></div></div>' +
+      '<div class="spot-desc">' + g.points.map(p => '• ' + esc(p)).join('<br>') + '</div>' +
+      '<div class="note" style="margin-top:10px">' + esc(g.tip) + '</div></div>').join('') + '</div>';
+}
+
+/* ---------- spots ---------- */
+function viewSpots() {
+  const c = S.city || CITIES[0];
+  const mine = SPOTS.filter(s => s.city === c.id);
+  const others = SPOTS.filter(s => s.city !== c.id);
+  const card = (s, showCity) => {
+    const cc = cityOf(s.city);
+    return '<div class="spot"><div class="spot-top"><div style="flex:1"><div class="spot-name">' + esc(s.name) + '</div>' +
+      '<div class="spot-city">' + (showCity ? esc(cc.name) + ' · ' : '') + esc(s.type) + '</div></div></div>' +
+      '<div class="spot-desc">' + esc(s.desc) + '</div>' +
+      '<div class="spot-tags">' + s.fish.map(f => '<span class="chip">' + esc(f) + '</span>').join('') + '</div></div>';
+  };
+  return pageHead('أفضل الأماكن', 'home') +
+    '<div class="wrap" style="padding-top:14px">' +
+    '<div class="section-head" style="margin-top:0"><h2>قريب من ' + esc(c.name) + '</h2></div>' +
+    (mine.length ? mine.map(s => card(s, false)).join('') : '<div class="empty">مفيش أماكن مسجلة للمدينة دي لسه.</div>') +
+    '<div class="section-head"><h2>أماكن تانية في مصر</h2></div>' + others.map(s => card(s, true)).join('') +
+    '<div class="note">الأماكن دي للتعريف. التصريح والصيد في المناطق المحمية أو الممنوعة مسؤوليتك، واتأكد من قوانين المحافظة قبل ما تنزل.</div>' +
+    '</div>';
+}
+
+/* ---------- account ---------- */
+function viewAccount() {
+  const c = S.city || CITIES[0], fs = favs().map(id => FISH.find(f => f.id === id)).filter(Boolean);
+  const wa = 'https://wa.me/' + OWNER_WA + '?text=' + encodeURIComponent('عايز أضيف صورة صيد / محل على تطبيق عجائب البحر');
+  return pageHead('حسابي', 'home') +
+    '<div class="profile"><div class="avatar">' + I.user + '</div>' +
+    '<div><div style="font-size:15px;font-weight:700">صياد عجائب البحر</div>' +
+    '<div style="font-size:12px;color:#5d7480;margin-top:3px">مدينتك: ' + esc(c.name) + '</div></div></div>' +
+    '<div class="wrap"><div class="list-card">' +
+    '<button class="row" data-city="1"><div class="row-main"><div class="row-title">المدينة</div><div class="row-sub">بتتغير بيها الطقس والمواقيت</div></div><div class="row-val">' + esc(c.name) + '</div>' + '<span class="row-chev">' + I.chev + '</span></button>' +
+    '<button class="row" data-nav="fish"><div class="row-main"><div class="row-title">أسماكي المفضلة</div><div class="row-sub">' + (fs.length ? fs.map(f => f.ar).join('، ') : 'لسه مضفتش حاجة') + '</div></div><span class="row-chev">' + I.chev + '</span></button>' +
+    '<div class="row"><div class="row-main"><div class="row-title">إصدار التطبيق</div><div class="row-sub">آخر تحديث للمحتوى</div></div><div class="row-val">' + VERSION + '</div></div>' +
+    '</div></div>' +
+    '<a class="cta" href="' + wa + '" target="_blank" rel="noopener">' + I.wa + ' ابعت صورة صيدك على واتساب</a>' +
+    '<div class="cta-sub">الصور والمحلات بتوصل للمسؤول على واتساب، وبتنزل في التحديث الجاي.</div>' +
+    '<div class="wrap" style="margin-top:18px"><div class="list-card">' +
+    '<div class="row"><div class="row-main"><div class="row-title">التطبيق شغال من غير سيرفر</div><div class="row-sub">بيتثبت على الموبايل ويفتح من غير نت بعد أول مرة</div></div></div>' +
+    '<div class="row"><div class="row-main"><div class="row-title">مصادر البيانات</div><div class="row-sub">الطقس والموج: Open-Meteo · مواقيت الصلاة: Aladhan</div></div></div>' +
+    '</div></div>' +
+    '<div class="about" style="padding-top:16px"><p>عجائب البحر — تطبيق الصياد المصري. الفهرس والوصفات بيزيدوا مع كل تحديث.</p></div>';
+}
+
+/* ---------- city sheet ---------- */
+function citySheet() {
+  const groups = [['med', 'الساحل — البحر المتوسط'], ['red', 'البحر الأحمر وخليج السويس'], ['nile', 'النيل']];
+  return '<div class="sheet-bg" id="sheet"><div class="sheet">' +
+    '<div class="sheet-head"><h3>اختار مدينتك</h3><button class="back" style="background:#eef3f5;color:#5d7480" data-close="1">✕</button></div>' +
+    '<div class="search" style="margin:0 14px 6px">' + I.search + '<input id="cq" type="search" placeholder="دوّر على مدينة…"></div>' +
+    '<div class="sheet-list" id="clist">' + groups.map(g =>
+      '<div class="gov">' + g[1] + '</div>' + CITIES.filter(c => c.sea === g[0]).map(c =>
+        '<button class="city-item ' + (S.city && S.city.id === c.id ? 'sel' : '') + '" data-setcity="' + c.id + '"><span class="dot"></span><span class="nm">' + esc(c.name) + '</span>' +
+        (c.gov !== c.name ? '<span class="govtag">' + esc(c.gov) + '</span>' : '') + '</button>').join('')).join('') +
+    '</div></div></div>';
+}
+
+/* ---------- router ---------- */
+function render() {
+  const views = { home: viewHome, weather: viewWeather, times: viewTimes, fish: viewFish, fishDetail: viewFishDetail, recipes: viewRecipes, recipeDetail: viewRecipeDetail, gear: viewGear, spots: viewSpots, account: viewAccount };
+  const fn = views[S.view] || viewHome;
+  const app = $('#app');
+  const sheet = $('#sheet');
+  app.innerHTML = fn() + tabbar();
+  if (sheet) document.body.appendChild(sheet);
+  window.scrollTo(0, 0);
+}
+
+function nav(v, opts) {
+  if (['home', 'weather', 'recipes', 'account'].indexOf(v) >= 0) S.prev = v;
+  S.view = v;
+  if (opts && opts.fish) S.fish = opts.fish;
+  if (opts && opts.recipe) S.recipe = opts.recipe;
+  try {
+    const q = new URLSearchParams();
+    if (v !== 'home') q.set('v', v);
+    if (v === 'fishDetail' && S.fish) q.set('fish', S.fish);
+    if (v === 'recipeDetail' && S.recipe) q.set('recipe', S.recipe);
+    const qs = q.toString();
+    history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+  } catch (e) {}
+  render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-nav],[data-fish],[data-recipe],[data-city],[data-setcity],[data-filter],[data-fav],[data-close]');
+  if (!t) return;
+  if (t.dataset.nav) { nav(t.dataset.nav); return; }
+  if (t.dataset.fish) { nav('fishDetail', { fish: t.dataset.fish }); return; }
+  if (t.dataset.recipe) { nav('recipeDetail', { recipe: t.dataset.recipe }); return; }
+  if (t.dataset.filter) { S.filter = t.dataset.filter; render(); return; }
+  if (t.dataset.fav) { toggleFav(t.dataset.fav); render(); return; }
+  if (t.dataset.close) { const s = $('#sheet'); if (s) s.remove(); return; }
+  if (t.dataset.city) {
+    if (!$('#sheet')) { const d = document.createElement('div'); d.innerHTML = citySheet(); document.body.appendChild(d.firstChild); bindCitySearch(); }
+    return;
+  }
+  if (t.dataset.setcity) { const s = $('#sheet'); if (s) s.remove(); loadCity(t.dataset.setcity); return; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.query = e.target.value; const g = document.querySelector('.fish-grid'); if (g) { const html = viewFish(); const tmp = document.createElement('div'); tmp.innerHTML = html; const ng = tmp.querySelector('.fish-grid'); if (ng) g.innerHTML = ng.innerHTML; } }
+  if (e.target.id === 'cq') {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#clist .city-item').forEach(b => { b.style.display = b.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+    document.querySelectorAll('#clist .gov').forEach(g => { g.style.display = q ? 'none' : ''; });
+  }
+});
+function bindCitySearch() { const el = $('#cq'); if (el) setTimeout(() => el.focus(), 120); }
+
+/* ---------- clock ---------- */
+setInterval(() => {
+  const el = document.querySelector('[data-count]');
+  if (el) {
+    let s = parseInt(el.dataset.count, 10) - 1;
+    el.dataset.count = s;
+    el.innerHTML = fmtCountdown(Math.max(0, s)) + (s > 0 ? '' : '');
+    if (s <= 0) { render(); }
+  }
+}, 1000);
+
+/* ---------- boot ---------- */
+(function boot() {
+  const saved = store(LS.city);
+  const p = new URLSearchParams(location.search);
+  const start = CITIES.find(c => c.id === (p.get('city') || saved)) || CITIES[0];
+  if (p.get('v')) S.view = p.get('v');
+  if (p.get('fish')) { S.view = 'fishDetail'; S.fish = p.get('fish'); }
+  if (p.get('recipe')) { S.view = 'recipeDetail'; S.recipe = p.get('recipe'); }
+  loadCity(start.id);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+
+</script>
+</body>
+</html>
