@@ -1013,12 +1013,12 @@ function viewHome() {
       '<div class="best-window">' + (bn.live ? 'لحد ' + hhmm(w.end) : 'من ' + hhmm(w.start) + ' إلى ' + hhmm(w.end)) + '</div></div>' +
       '<div class="chips">' + scoreChips(hrs.find(h => h.t.getTime() === w.start.getTime()) || hrs[0] || { wind: 0 }) + '</div>' +
       '<div class="best-note">تقييم تقديري لظروف الصيد من الريح والهبات والموج والشروق والغروب — مش نسبة نجاح ولا احتمال إنك هتصطاد.</div>' +
-      '<div class="best-upd">آخر تحديث للطقس: ' + fmtClock(S.updatedAt) + ' (' + agoText(S.updatedAt) + ')</div>' +
+      '<div class="best-upd">آخر تحديث للطقس: ' + fmtClock(S.updatedAt) + '، ' + agoText(S.updatedAt) + '</div>' +
       '<div class="best-warn">' + I.warn + '<span>التقييم تقدير آلي. راجع نشرة الأرصاد البحرية والظروف على الأرض قبل ما تنزل.</span></div></div>';
   } else if (S.ready) {
     best = '<div class="best"><div class="best-head"><span class="best-label">أحسن وقت للصيد</span></div>' +
       '<p class="best-msg">الريح عالية في الفترة الجاية. تابع صفحة مواعيد الصيد.</p>' +
-      '<div class="best-upd">آخر تحديث للطقس: ' + fmtClock(S.updatedAt) + ' (' + agoText(S.updatedAt) + ')</div></div>';
+      '<div class="best-upd">آخر تحديث للطقس: ' + fmtClock(S.updatedAt) + '، ' + agoText(S.updatedAt) + '</div></div>';
   }
 
   let winList = '';
