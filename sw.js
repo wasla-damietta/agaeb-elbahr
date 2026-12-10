@@ -1,5 +1,5 @@
 /* عجائب البحر — كاش بسيط */
-const CACHE = 'agaeb-v1';
+const CACHE = 'agaeb-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,6 +17,14 @@ self.addEventListener('fetch', e => {
       caches.open(CACHE).then(c => c.put(e.request, cp));
       return r;
     }).catch(() => caches.match(e.request)));
+    return;
+  }
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then(r => {
+      const cp = r.clone();
+      caches.open(CACHE).then(c => c.put('index.html', cp));
+      return r;
+    }).catch(() => caches.match('index.html').then(hit => hit || caches.match('./'))));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
