@@ -288,6 +288,13 @@ img,svg{display:block}
 .skel{background:linear-gradient(90deg,#eef3f5,#f7fafb,#eef3f5);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;color:transparent !important}
 @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
+/* بطاقة أحسن وقت — توضيح التقييم والتحذير */
+.best-msg{font-size:12.5px;color:#5d7480;margin-top:8px;line-height:1.75}
+.best-note{font-size:11.5px;color:#5d7480;line-height:1.7;margin-top:9px}
+.best-upd{font-size:11px;color:#7d939d;margin-top:6px;font-weight:600}
+.best-warn{display:flex;gap:7px;align-items:flex-start;background:#fdf6e7;border:1px solid #f3e2bd;border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.7;color:#7a5a14;margin-top:9px}
+.best-warn svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -541,14 +548,13 @@ const RECIPES = [
      'صبّ صلصة الطحينة فوق السمك.',
      'ادخلها الفرن 15 دقيقة على 180 درجة.',
      'زيّنها بالصنوبر والبقدونس وقدّمها بأرز.']},
-  {id:'fesikh', title:'الفسيخ والملوحة', sub:'تراث دمياطي في شم النسيم', time:'تحضير أسابيع', serves:'عيلة', art:'jar',
-   ing:['بوري طازج','ملح خشن','برميل أو وعاء محكم','ليمون وبصل للتقديم'],
-   steps:['الفسيخ والملوحة بيعتمدوا على تمليح البوري وتخزينه في مكان بارد لأسابيع.',
-     'الطريقة الصح بتتعلم من أهل الصنعة في دمياط، والنسب بتتغير حسب حجم السمكة والجو.',
-     'السمك المملح بيتقدم بليمون وبصل وطحينة.',
-     'خد بالك: لو الريحة نفاذة أو الطعم لاذع أو فيه تغير في اللون، ارميه ومتاكلوش.',
-     'الفسيخ مش مناسب للحوامل ولا للأطفال ولا لأصحاب الضغط، ولو فيه حساسية أو مرض مزمن اسأل الدكتور الأول.'],
-   note:'الفسيخ سمك مملح نيء. الأمان أهم من الطعم: اشتريه من مكان معروف وسمعته كويسة، ولو شكيت في أي حاجة ارميه.'}
+  {id:'fesikh', title:'الفسيخ والملوحة', sub:'تراث دمياطي في شم النسيم', time:'تراث', serves:'شم النسيم', art:'jar', kind:'heritage',
+   ing:['بوري مملح (فسيخ أو ملوحة) من محل معروف'],
+   steps:['الفسيخ والملوحة أكل تقليدي دمياطي، مرتبطين بشم النسيم، وأصلهم من تمليح البوري.',
+     'التمليح صنعة أهل الصنعة في دمياط، ومش حاجة تتعمل في البيت. الأسماك المملحة النيئة خطر تسمم حقيقي لو التمليح أو التخزين غلط.',
+     'اشتري دايمًا من محل معروف وسمعته كويسة، والتزم بتعليمات الجهات الصحية الرسمية في التخزين والتقديم.',
+     'الفسيخ مش مناسب للحوامل ولا للأطفال ولا لأصحاب الأمراض المزمنة، واسأل الدكتور الأول.'],
+   note:'تسمم الفسيخ خطر حقيقي، والسموم اللي بتيجي منه مش بتتعرف بالشم ولا بالطعم ولا باللون، فالفحص بالحواس مش مقياس أمان. لو حسيت بعد الأكل بزغللة في النظر أو صعوبة في البلع أو الكلام أو جفاف في الحلق، روح المستشفى على طول وقول إنك أكلت سمك مملح.'}
 ];
 
 const SPOTS = [
@@ -611,10 +617,11 @@ const GEAR = [
 
 const OWNER_WA = '201020037318'; // رقم واتساب استقبال الصور والمحلات
 const APK_URL = 'https://github.com/wasla-damietta/agaeb-elbahr/releases/latest/download/agaeb-elbahr.apk';
-const VERSION = '1.0';
+const VERSION = '1.1';
+const REFRESH_MS = 10 * 60 * 1000; // إعادة جلب الطقس كل 10 دقايق
 const LS = { city: 'agaeb.city', fav: 'agaeb.fav' };
 
-const S = { city: null, view: 'home', fish: null, recipe: null, query: '', filter: 'all', wx: null, marine: null, pray: null, offset: 7200, err: null, ready: false, prev: 'home' };
+const S = { city: null, view: 'home', fish: null, recipe: null, query: '', filter: 'all', wx: null, marine: null, pray: null, offset: 7200, err: null, ready: false, prev: 'home', updatedAt: null, keepScroll: false };
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -645,6 +652,20 @@ function toggleFav(id) {
   if (i < 0) f.push(id); else f.splice(i, 1);
   store(LS.fav, JSON.stringify(f)); return f;
 }
+function fmtClock(ms) {
+  if (!ms) return '—';
+  const d = new Date(ms + S.offset * 1000);
+  return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+}
+function agoText(ms) {
+  if (!ms) return '';
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return 'دلوقتي';
+  if (m < 60) return 'قبل ' + m + ' دقيقة';
+  const h = Math.round(m / 60);
+  if (h < 24) return 'قبل ' + h + ' ساعة';
+  return 'قبل ' + Math.round(h / 24) + ' يوم';
+}
 
 /* ---------- icons ---------- */
 const I = {
@@ -664,6 +685,7 @@ const I = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
   heartOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3.6 2.8 20h18.4L12 3.6z"/><path d="M12 9.6v4.4"/><circle cx="12" cy="17.2" r=".95" fill="currentColor" stroke="none"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm0 1.9a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-3 .8.8-2.9-.2-.4A8 8 0 0 1 12 3.9zm-3.2 4c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2 .8 2.4.7 2.9.6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3-1.5-.7c-.2 0-.4-.1-.5.1l-.6.8c-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.3z"/></svg>',
   wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M3 12h13a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
   wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/><path d="M2 15c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/></svg>',
@@ -793,11 +815,13 @@ async function getJSON(url) {
   return r.json();
 }
 
-async function loadCity(id) {
+async function loadCity(id, opts) {
+  const soft = !!(opts && opts.soft);
   const c = cityOf(id);
-  S.city = c; S.ready = false; S.err = null; S.wx = null; S.marine = null; S.pray = null;
+  S.city = c; S.err = null;
+  if (!soft) { S.ready = false; S.wx = null; S.marine = null; S.pray = null; }
   store(LS.city, c.id);
-  render();
+  if (!soft) render();
   const base = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon +
     '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl' +
     '&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation_probability' +
@@ -809,11 +833,38 @@ async function loadCity(id) {
     '&current=wave_height,wave_direction,wave_period,sea_surface_temperature&hourly=wave_height,wave_period&timezone=auto&forecast_days=3'));
   const res = await Promise.allSettled(tasks);
   if (res[0].status === 'fulfilled') { S.wx = res[0].value; S.offset = S.wx.utc_offset_seconds || 7200; }
-  else S.err = 'مش قادر أجيب الطقس دلوقتي. اتأكد من النت وجرب تاني.';
+  else if (!soft || !S.wx) S.err = 'مش قادر أجيب الطقس دلوقتي. اتأكد من النت وجرب تاني.';
   if (res[1] && res[1].status === 'fulfilled') S.pray = res[1].value.data;
   if (res[2] && res[2].status === 'fulfilled') S.marine = res[2].value;
+  else if (res[2]) S.marine = null;
+  S.updatedAt = Date.now();
   S.ready = true;
-  render();
+  if (soft) {
+    const y = window.scrollY;
+    S.keepScroll = true; render(); window.scrollTo(0, y); S.keepScroll = false;
+  } else render();
+}
+
+/* ---------- حالة بيانات الموج ---------- */
+function marineStatus() {
+  const c = S.city || CITIES[0];
+  if (c.sea === 'nile') return { needed: false, ok: true };
+  const m = S.marine && S.marine.hourly;
+  if (!m || !m.time || !m.time.length || !m.wave_height) return { needed: true, ok: false, reason: 'بيانات الموج مش متاحة' };
+  const now = cityNow().getTime();
+  let idx = -1, near = Infinity;
+  m.time.forEach((t, i) => { const d = Math.abs(parseLocal(t).getTime() - now); if (d < near) { near = d; idx = i; } });
+  if (idx < 0 || near > 3 * 3600000) return { needed: true, ok: false, reason: 'بيانات الموج قديمة' };
+  let have = 0, tot = 0;
+  for (let i = idx; i < m.time.length && i < idx + 12; i++) { tot++; if (m.wave_height[i] != null) have++; }
+  if (!tot || have < Math.ceil(tot * 0.6)) return { needed: true, ok: false, reason: 'بيانات الموج ناقصة' };
+  return { needed: true, ok: true };
+}
+
+async function refreshWeather(force) {
+  if (!S.city) return;
+  if (!force && S.updatedAt && Date.now() - S.updatedAt < REFRESH_MS) return;
+  try { await loadCity(S.city.id, { soft: true }); } catch (e) {}
 }
 
 /* ---------- fishing score ---------- */
@@ -848,7 +899,9 @@ function hourlyIndex() {
 }
 
 function windows(hrs) {
-  const cand = hrs.filter(h => h.score >= 58);
+  const ms = marineStatus();
+  if (ms.needed && !ms.ok) return [];
+  const cand = hrs.filter(h => h.score >= 58 && (!ms.needed || h.wave != null));
   const groups = []; let cur = [];
   cand.forEach(h => {
     if (cur.length && h.t.getTime() - cur[cur.length - 1].t.getTime() > 3600000 * 1.5) { groups.push(cur); cur = []; }
@@ -873,6 +926,8 @@ function windows(hrs) {
 }
 
 function bestNow() {
+  const ms = marineStatus();
+  if (ms.needed && !ms.ok) return { noData: true, reason: ms.reason };
   const hrs = hourlyIndex(); if (!hrs.length) return null;
   const now = cityNow().getTime();
   const ws = windows(hrs);
@@ -945,15 +1000,25 @@ function viewHome() {
   hero += prayerRow() + '</div>';
 
   let best = '';
-  if (bn) {
+  if (bn && bn.noData) {
+    best = '<div class="best"><div class="best-head"><span class="best-label">أحسن وقت للصيد</span>' +
+      '<span class="best-badge warn">البيانات مش متاحة</span></div>' +
+      '<p class="best-msg">' + esc(bn.reason) + ' لمدينة ' + esc(c.name) + '، فمفيش ترشيح لوقت صيد دلوقتي. جرّب تحديث الصفحة بعد شوية.</p>' +
+      '<div class="best-warn">' + I.warn + '<span>من غير بيانات الموج مش بنقدر نقيّم ظروف البحر. راجع نشرة الأرصاد البحرية قبل ما تنزل.</span></div></div>';
+  } else if (bn) {
     const w = bn.w;
     best = '<div class="best"><div class="best-head"><span class="best-label">' + (bn.live ? 'أحسن وقت للصيد — دلوقتي' : 'أحسن وقت للصيد — بعد') + '</span>' +
-      '<span class="best-badge ' + (w.score >= 75 ? '' : 'warn') + '">' + num(w.score) + '% مناسب</span></div>' +
+      '<span class="best-badge ' + (w.score >= 75 ? '' : 'warn') + '">تقييم تقديري ' + num(w.score) + '/100</span></div>' +
       '<div class="best-main"><div class="best-count" data-count="' + bn.secs + '">' + fmtCountdown(bn.secs) + '</div>' +
       '<div class="best-window">' + (bn.live ? 'لحد ' + hhmm(w.end) : 'من ' + hhmm(w.start) + ' إلى ' + hhmm(w.end)) + '</div></div>' +
-      '<div class="chips">' + scoreChips(hrs.find(h => h.t.getTime() === w.start.getTime()) || hrs[0] || { wind: 0 }) + '<span class="chip">حسب الريح والموج والشروق والغروب</span></div></div>';
+      '<div class="chips">' + scoreChips(hrs.find(h => h.t.getTime() === w.start.getTime()) || hrs[0] || { wind: 0 }) + '</div>' +
+      '<div class="best-note">تقييم تقديري لظروف الصيد من الريح والهبات والموج والشروق والغروب — مش نسبة نجاح ولا احتمال إنك هتصطاد.</div>' +
+      '<div class="best-upd">آخر تحديث للطقس: ' + fmtClock(S.updatedAt) + ' (' + agoText(S.updatedAt) + ')</div>' +
+      '<div class="best-warn">' + I.warn + '<span>التقييم تقدير آلي. راجع نشرة الأرصاد البحرية والظروف على الأرض قبل ما تنزل.</span></div></div>';
   } else if (S.ready) {
-    best = '<div class="best"><div class="best-head"><span class="best-label">أحسن وقت للصيد</span></div><p style="font-size:12.5px;color:#5d7480;margin-top:8px;line-height:1.7">الريح عالية في الفترة الجاية. تابع صفحة مواعيد الصيد.</p></div>';
+    best = '<div class="best"><div class="best-head"><span class="best-label">أحسن وقت للصيد</span></div>' +
+      '<p class="best-msg">الريح عالية في الفترة الجاية. تابع صفحة مواعيد الصيد.</p>' +
+      '<div class="best-upd">آخر تحديث للطقس: ' + fmtClock(S.updatedAt) + ' (' + agoText(S.updatedAt) + ')</div></div>';
   }
 
   let winList = '';
@@ -961,7 +1026,7 @@ function viewHome() {
     winList = '<div class="section-head"><h2>أوقات الصيد الجاية</h2><button class="link-btn" data-nav="times">كل المواعيد</button></div>' +
       '<div class="list-card">' + ws.map(w => '<div class="win-row"><div class="win-time">' + hhmm(w.start) + ' – ' + hhmm(w.end) + '</div>' +
         '<div class="win-bar"><div class="win-fill" style="width:' + w.score + '%"></div></div>' +
-        '<div class="win-score">' + w.score + '%</div></div>').join('') + '</div>';
+        '<div class="win-score">' + num(w.score) + '/100</div></div>').join('') + '</div>';
   }
 
   return hero + best + '<div class="wrap"><div class="grid" style="margin-top:18px">' + tiles.map(t =>
@@ -982,11 +1047,11 @@ function viewTimes() {
     (ws.length ? '<div class="list-card" style="margin-top:14px">' + ws.map(w =>
       '<div class="row"><div class="row-main"><div class="row-title">' + hhmm(w.start) + ' – ' + hhmm(w.end) + '</div>' +
       '<div class="row-sub">' + (w.start.getUTCDate() === today ? 'النهاردة' : 'بكرة') + ' · ' + w.hours + ' ساعات</div></div>' +
-      '<div class="row-val">' + w.score + '%</div></div>').join('') + '</div>'
-      : '<div class="empty">مفيش ساعات مناسبة في الفترة الجاية. شوف الطقس قبل ما تنزل.</div>') +
+      '<div class="row-val">' + num(w.score) + '/100</div></div>').join('') + '</div>'
+      : '<div class="empty">' + (marineStatus().needed && !marineStatus().ok ? 'بيانات الموج مش متاحة، فمفيش ترشيح لمواعيد الصيد دلوقتي.' : 'مفيش ساعات مناسبة في الفترة الجاية. شوف الطقس قبل ما تنزل.') + '</div>') +
     '<div class="section-head"><h2>ساعة بساعة</h2></div>' +
     '<div class="list-card">' + (rows || '<div class="empty">البيانات مش متاحة دلوقتي.</div>') + '</div>' +
-    '<div class="note">التقييم بيجمع الريح والهبات وارتفاع الموج والسحاب، وبيزوّد الدرجة في ساعات الشروق والغروب لأن الأسماك بتاكل فيها أكتر. الرقم تقديري، مش ضمان.</div>' +
+    '<div class="note">تقييم تقديري لظروف الصيد، بيجمع الريح والهبات وارتفاع الموج والسحاب، وبيزوّد الدرجة في ساعات الشروق والغروب. الرقم مش نسبة نجاح ولا ضمان — راجع نشرة الأرصاد البحرية والظروف على الأرض قبل ما تنزل.</div>' +
     '</div>';
 }
 
@@ -1033,7 +1098,7 @@ function viewWeather() {
     '<div class="section-head" style="padding:0 14px"><h2>الساعات الجاية</h2></div><div class="hours">' + next12 + '</div>' +
     '<div class="section-head" style="padding:0 14px"><h2>الشمس</h2></div>' + sunRow +
     '<div class="section-head" style="padding:0 14px"><h2>7 أيام</h2></div><div class="days">' + days + '</div>' +
-    '<div class="about"><p>الطقس بيتحدث لوحده كل ما تفتح الصفحة أو تغيّر المدينة.</p></div>';
+    '<div class="about"><p>الطقس بيتحدث لوحده كل 10 دقايق طول ما الصفحة مفتوحة، وبيرجع يجيب لما ترجع للتطبيق. آخر تحديث: ' + fmtClock(S.updatedAt) + ' (' + agoText(S.updatedAt) + ').</p></div>';
 }
 
 /* ---------- fish ---------- */
@@ -1099,12 +1164,15 @@ function viewRecipes() {
 function viewRecipeDetail() {
   const r = RECIPES.find(x => x.id === S.recipe);
   if (!r) return pageHead('الوصفات', 'recipes') + '<div class="empty">الوصفة مش موجودة.</div>';
+  const heritage = r.kind === 'heritage';
   return pageHead(r.title, 'recipes') +
     '<div class="wrap" style="padding-top:14px">' +
     '<div class="recipe-card"><div class="recipe-art">' + I.pot + '</div><div class="recipe-info"><div class="recipe-title">' + esc(r.sub) + '</div>' +
     '<div class="recipe-meta"><span>' + esc(r.time) + '</span><span>' + esc(r.serves) + '</span></div></div></div>' +
-    '<div class="block"><h3>المقادير</h3><div class="ing">' + r.ing.map(i => '<span>' + esc(i) + '</span>').join('') + '</div></div>' +
-    '<div class="block"><h3>الخطوات</h3><ol class="steps">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></div>' +
+    (heritage
+      ? '<div class="block"><h3>عن الأكلة</h3><ul class="steps">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></div>'
+      : '<div class="block"><h3>المقادير</h3><div class="ing">' + r.ing.map(i => '<span>' + esc(i) + '</span>').join('') + '</div></div>' +
+        '<div class="block"><h3>الخطوات</h3><ol class="steps">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></div>') +
     (r.note ? '<div class="note">' + esc(r.note) + '</div>' : '') + '</div>';
 }
 
@@ -1184,7 +1252,7 @@ function render() {
   const sheet = $('#sheet');
   app.innerHTML = fn() + tabbar();
   if (sheet) document.body.appendChild(sheet);
-  window.scrollTo(0, 0);
+  if (!S.keepScroll) window.scrollTo(0, 0);
 }
 
 function nav(v, opts) {
@@ -1236,7 +1304,7 @@ setInterval(() => {
     let s = parseInt(el.dataset.count, 10) - 1;
     el.dataset.count = s;
     el.innerHTML = fmtCountdown(Math.max(0, s)) + (s > 0 ? '' : '');
-    if (s <= 0) { render(); }
+    if (s <= 0) { refreshWeather(true); }
   }
 }, 1000);
 
@@ -1249,6 +1317,9 @@ setInterval(() => {
   if (p.get('fish')) { S.view = 'fishDetail'; S.fish = p.get('fish'); }
   if (p.get('recipe')) { S.view = 'recipeDetail'; S.recipe = p.get('recipe'); }
   loadCity(start.id);
+  setInterval(() => { refreshWeather(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshWeather(); });
+  window.addEventListener('online', () => { refreshWeather(true); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
