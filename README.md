@@ -17,3 +17,7 @@
 
 ## تعديل المحتوى
 المحتوى كله في `index.html` جوه بلوك `<script>` الأول: `CITIES` للمدن، `FISH` لأنواع السمك، `RECIPES` للوصفات، `SPOTS` للأماكن، `GEAR` للأدوات.
+
+---
+
+Mohamed ELSHARKAWY 2026©
